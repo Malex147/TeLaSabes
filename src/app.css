@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+
+/* No buscar clases en la versión antigua (solo está de referencia) */
+@source not '../legacy';
+
+/* El modo oscuro se activa con la clase .dark en <html> (igual que en el original) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Paleta del tema. Los colores reales viven en variables CSS (abajo) para que
+ * cambien solos al pasar a oscuro; aquí solo le decimos a Tailwind que existan,
+ * así puedes usar clases como bg-paper, text-ink, border-signal...
+ */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-aged: var(--aged);
+  --color-recessed: var(--recessed);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-signal: var(--signal);
+  --color-stamp-amber: #d97706;
+  --color-stamp-crimson: #dc2626;
+
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+}
+
+:root {
+  --paper: #f4efe6;
+  --cream: #faf6ee;
+  --aged: #eae3d2;
+  --recessed: #e3dac6;
+  --ink: #161514;
+  --graphite: #6e6a63;
+  --signal: #ff4f18;
+  --border-ink: #161514;
+  --shadow-ink: #161514;
+
+  /* Casillas de palabras */
+  --tile-hidden: #eae3d2;
+  --tile-hidden-hover: #e0d7c3;
+  --tile-guess: #faf6ee;
+  --tile-hint-bg: #fef3c7;
+  --tile-hint-border: #b45309;
+  --tile-hint-text: #92400e;
+  --tile-missed-bg: #fee2e2;
+  --tile-missed-border: #b91c1c;
+  --tile-missed-text: #991b1b;
+}
+
+html.dark {
+  --paper: #141311;
+  --cream: #1d1b18;
+  --aged: #26231f;
+  --recessed: #121110;
+  --ink: #f2ece1;
+  --graphite: #a39b8b;
+  --signal: #ff5722;
+  --border-ink: #4a443b;
+  --shadow-ink: #080706;
+
+  --tile-hidden: #25221e;
+  --tile-hidden-hover: #302c27;
+  --tile-guess: #2e2a24;
+  --tile-hint-bg: #3b2a14;
+  --tile-hint-border: #d97706;
+  --tile-hint-text: #fcd34d;
+  --tile-missed-bg: #3a1a1a;
+  --tile-missed-border: #ef4444;
+  --tile-missed-text: #fca5a5;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background-image: radial-gradient(rgba(120, 113, 102, 0.08) 1px, transparent 0);
+  background-size: 20px 20px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Campos de texto con el mismo estilo en claro y oscuro */
+@layer base {
+  input[type='text'],
+  input[type='number'],
+  textarea,
+  select {
+    background-color: var(--cream);
+    color: var(--ink);
+    border-color: var(--border-ink);
+    caret-color: var(--signal);
+  }
+  input[type='text']:focus,
+  input[type='number']:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--signal);
+    outline: none;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--graphite);
+  }
+}
+
+/* Piezas "táctiles" reutilizables: tarjetas y botones con sombra dura */
+@layer components {
+  .tactile-card {
+    background-color: var(--cream);
+    border: 2px solid var(--border-ink);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+
+  .tactile-btn {
+    border: 2px solid var(--border-ink);
+    box-shadow: 3px 3px 0 var(--shadow-ink);
+    transition:
+      transform 0.08s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.08s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.12s ease;
+    user-select: none;
+  }
+  .tactile-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
+  }
+  .tactile-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--shadow-ink);
+  }
+  .tactile-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .tactile-deck {
+    background-color: var(--aged);
+    border: 2px solid var(--border-ink);
+    box-shadow: 5px 5px 0 var(--shadow-ink);
+  }
+}
