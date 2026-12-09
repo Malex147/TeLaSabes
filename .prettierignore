@@ -1,0 +1,4 @@
+# El juego original se queda tal cual, como referencia
+legacy/
+dist/
+package-lock.json

@@ -43,8 +43,17 @@ export function parseSettings(raw: string | null): Settings {
   return {
     vocalMode: oneOf(data.vocalMode, ['flexible', 'omit'] as const, d.vocalMode),
     timerMode: oneOf(data.timerMode, ['stopwatch', 'countdown'] as const, d.timerMode),
-    countdownDuration: Number.isInteger(duration) && duration >= 10 && duration <= 99 * 60 + 59 ? duration : d.countdownDuration,
-    randomLang: oneOf(data.randomLang, LANGUAGES.map((l) => l.value), d.randomLang),
-    randomGenre: oneOf(data.randomGenre, GENRES.map((g) => g.value), d.randomGenre),
+    countdownDuration:
+      Number.isInteger(duration) && duration >= 10 && duration <= 99 * 60 + 59 ? duration : d.countdownDuration,
+    randomLang: oneOf(
+      data.randomLang,
+      LANGUAGES.map((l) => l.value),
+      d.randomLang,
+    ),
+    randomGenre: oneOf(
+      data.randomGenre,
+      GENRES.map((g) => g.value),
+      d.randomGenre,
+    ),
   }
 }

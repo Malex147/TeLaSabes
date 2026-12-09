@@ -63,10 +63,18 @@ export function cleanLyrics(raw: string): { text: string; removed: number } {
       removed++
       continue
     }
-    kept.push(line.replace(/You might also like/gi, count).replace(/\d*\s*Embed$/gi, count).trimEnd())
+    kept.push(
+      line
+        .replace(/You might also like/gi, count)
+        .replace(/\d*\s*Embed$/gi, count)
+        .trimEnd(),
+    )
   }
 
-  const text = kept.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  const text = kept
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
   return { text, removed }
 }
 

@@ -182,7 +182,10 @@
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class={['tactile-btn px-2.5 py-2 text-xs font-extrabold', isSaved ? 'bg-signal text-[#faf6ee]' : 'bg-cream']}
+            class={[
+              'tactile-btn px-2.5 py-2 text-xs font-extrabold',
+              isSaved ? 'bg-signal text-[#faf6ee]' : 'bg-cream',
+            ]}
             title={isSaved ? 'Quitar de guardadas' : 'Guardar canción'}
             aria-label={isSaved ? 'Quitar de guardadas' : 'Guardar canción'}
             aria-pressed={isSaved}
@@ -270,7 +273,9 @@
     <!-- Herramientas de la letra -->
     <div class="mb-4 flex flex-wrap items-center justify-end gap-2">
       {#if trimming}
-        <span class="mr-auto font-mono text-[11px] font-bold text-stamp-crimson">Pulsa ✕ en las líneas que sobran.</span>
+        <span class="mr-auto font-mono text-[11px] font-bold text-stamp-crimson">
+          Pulsa ✕ en las líneas que sobran.
+        </span>
       {/if}
       <button
         type="button"

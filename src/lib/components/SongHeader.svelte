@@ -25,7 +25,12 @@
       class:spinning
     >
       {#if song.cover && !coverFailed}
-        <img src={song.cover} alt="" class="h-full w-full rounded-full object-cover" onerror={() => (coverFailed = true)} />
+        <img
+          src={song.cover}
+          alt=""
+          class="h-full w-full rounded-full object-cover"
+          onerror={() => (coverFailed = true)}
+        />
       {:else}
         <div class="h-6 w-6 rounded-full border-2 border-[#faf6ee] bg-signal"></div>
       {/if}

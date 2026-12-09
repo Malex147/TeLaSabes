@@ -46,7 +46,10 @@ export function parseList(raw: string | null): StoredSong[] {
     if (!Array.isArray(data)) return []
     return data.filter(
       (s): s is StoredSong =>
-        typeof s?.id === 'string' && typeof s?.title === 'string' && typeof s?.artist === 'string' && typeof s?.lyrics === 'string',
+        typeof s?.id === 'string' &&
+        typeof s?.title === 'string' &&
+        typeof s?.artist === 'string' &&
+        typeof s?.lyrics === 'string',
     )
   } catch {
     return []

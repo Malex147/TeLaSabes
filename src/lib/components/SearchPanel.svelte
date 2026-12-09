@@ -100,19 +100,28 @@
           >
             <div class="flex min-w-0 items-center gap-3">
               {#if result.cover}
-                <img src={result.cover} alt="" class="h-11 w-11 shrink-0 border-2 border-ink object-cover" loading="lazy" />
+                <img
+                  src={result.cover}
+                  alt=""
+                  class="h-11 w-11 shrink-0 border-2 border-ink object-cover"
+                  loading="lazy"
+                />
               {:else}
                 <div class="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-ink bg-aged">
                   <div class="h-4 w-4 rounded-full border-2 border-ink bg-signal"></div>
                 </div>
               {/if}
               <div class="min-w-0">
-                <div class="truncate font-display text-base font-bold italic group-hover:text-signal">{result.title}</div>
+                <div class="truncate font-display text-base font-bold italic group-hover:text-signal">
+                  {result.title}
+                </div>
                 <div class="truncate font-mono text-xs text-graphite">{result.artist}</div>
               </div>
             </div>
 
-            <span class="shrink-0 bg-ink px-3 py-1.5 font-mono text-xs font-bold text-cream uppercase transition group-hover:bg-signal">
+            <span
+              class="shrink-0 bg-ink px-3 py-1.5 font-mono text-xs font-bold text-cream uppercase transition group-hover:bg-signal"
+            >
               {loading === result ? 'Cargando…' : 'Jugar'}
             </span>
           </button>

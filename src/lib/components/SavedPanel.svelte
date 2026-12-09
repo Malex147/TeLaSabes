@@ -32,13 +32,22 @@
         aria-label="Filtrar guardadas"
         class="min-w-0 flex-1 border-2 px-3 py-2 text-sm font-bold"
       />
-      <button type="button" class="tactile-btn shrink-0 bg-rose-200 px-3 py-2 text-xs font-bold text-[#161514] uppercase" onclick={clearAll}>
+      <button
+        type="button"
+        class="tactile-btn shrink-0 bg-rose-200 px-3 py-2 text-xs font-bold text-[#161514] uppercase"
+        onclick={clearAll}
+      >
         Borrar todas
       </button>
     </div>
 
     {#if visible.length > 0}
-      <SongList songs={visible} onplay={onselect} onremove={(s) => saved.remove(s.id)} removeLabel="Quitar de guardadas" />
+      <SongList
+        songs={visible}
+        onplay={onselect}
+        onremove={(s) => saved.remove(s.id)}
+        removeLabel="Quitar de guardadas"
+      />
     {:else}
       <p class="font-mono text-xs text-graphite">Ninguna guardada coincide con "{filter}".</p>
     {/if}

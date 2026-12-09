@@ -32,7 +32,12 @@
   <div class="space-y-5 p-5">
     <div class="flex items-center justify-between gap-3">
       <h2 class="font-display text-xl font-black italic">Ajustes</h2>
-      <button type="button" class="tactile-btn bg-cream px-2 py-1 text-sm" aria-label="Cerrar" onclick={() => dialog.close()}>
+      <button
+        type="button"
+        class="tactile-btn bg-cream px-2 py-1 text-sm"
+        aria-label="Cerrar"
+        onclick={() => dialog.close()}
+      >
         ✕
       </button>
     </div>
@@ -47,7 +52,13 @@
           ]}
         >
           <!-- bind:group: todos los radios comparten la variable; se guarda el value del marcado -->
-          <input type="radio" name="vocal" value={option.value} bind:group={settings.vocalMode} class="mt-1 accent-[#ff4f18]" />
+          <input
+            type="radio"
+            name="vocal"
+            value={option.value}
+            bind:group={settings.vocalMode}
+            class="mt-1 accent-[#ff4f18]"
+          />
           <span>
             <span class="block text-sm font-extrabold">{option.label}</span>
             <span class="block text-xs text-graphite">{option.help}</span>

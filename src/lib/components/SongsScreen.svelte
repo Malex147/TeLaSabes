@@ -61,7 +61,12 @@
     {#if recent.items.length > 0}
       <div class="space-y-2 border-t-2 border-ink pt-4">
         <h3 class="font-mono text-[11px] font-bold text-graphite uppercase">Jugadas hace poco</h3>
-        <SongList songs={recent.items} onplay={onselect} onremove={(s) => recent.remove(s.id)} removeLabel="Quitar de recientes" />
+        <SongList
+          songs={recent.items}
+          onplay={onselect}
+          onremove={(s) => recent.remove(s.id)}
+          removeLabel="Quitar de recientes"
+        />
       </div>
     {/if}
   </div>

@@ -58,7 +58,9 @@ function findMatchingLyrics(track: ItunesTrack, lrclib: LrclibTrack[]): string |
   const looselyEqual = (a: string, b: string) => a.length > 0 && b.length > 0 && (a.includes(b) || b.includes(a))
 
   const exact = lrclib.find((l) => normalizeWord(l.title) === title && normalizeWord(l.artist) === artist)
-  const loose = lrclib.find((l) => looselyEqual(normalizeWord(l.title), title) && looselyEqual(normalizeWord(l.artist), artist))
+  const loose = lrclib.find(
+    (l) => looselyEqual(normalizeWord(l.title), title) && looselyEqual(normalizeWord(l.artist), artist),
+  )
   return (exact ?? loose)?.lyrics ?? null
 }
 

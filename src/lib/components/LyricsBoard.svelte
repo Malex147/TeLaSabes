@@ -32,10 +32,13 @@
       <div
         class={[
           'flex items-start gap-3 py-1 transition sm:gap-4',
-          trimming && '-mx-2 border border-dashed border-stamp-crimson px-2 hover:bg-rose-100/60 dark:hover:bg-rose-950/40',
+          trimming &&
+            '-mx-2 border border-dashed border-stamp-crimson px-2 hover:bg-rose-100/60 dark:hover:bg-rose-950/40',
         ]}
       >
-        <div class="w-8 shrink-0 pt-1 pr-2 text-right font-mono text-[11px] font-bold text-graphite select-none sm:w-10">
+        <div
+          class="w-8 shrink-0 pt-1 pr-2 text-right font-mono text-[11px] font-bold text-graphite select-none sm:w-10"
+        >
           {#if trimming}
             <button
               type="button"

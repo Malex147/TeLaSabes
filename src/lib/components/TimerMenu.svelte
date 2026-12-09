@@ -37,7 +37,12 @@
 >
   <div class="flex items-center justify-between border-b-2 border-ink pb-2">
     <span class="font-mono text-xs font-bold uppercase">Reloj</span>
-    <button type="button" class="border border-ink px-1.5 py-0.5 font-mono text-xs font-bold hover:bg-ink hover:text-cream" aria-label="Cerrar" onclick={onclose}>
+    <button
+      type="button"
+      class="border border-ink px-1.5 py-0.5 font-mono text-xs font-bold hover:bg-ink hover:text-cream"
+      aria-label="Cerrar"
+      onclick={onclose}
+    >
       ✕
     </button>
   </div>
@@ -83,10 +88,27 @@
         applyCustom()
       }}
     >
-      <input type="number" min="0" max="99" bind:value={minutes} aria-label="Minutos" class="w-full border-2 px-2 py-1.5 text-center font-mono text-xs font-bold" />
+      <input
+        type="number"
+        min="0"
+        max="99"
+        bind:value={minutes}
+        aria-label="Minutos"
+        class="w-full border-2 px-2 py-1.5 text-center font-mono text-xs font-bold"
+      />
       <span class="font-mono font-bold">:</span>
-      <input type="number" min="0" max="59" bind:value={seconds} aria-label="Segundos" class="w-full border-2 px-2 py-1.5 text-center font-mono text-xs font-bold" />
-      <button type="submit" class="tactile-btn shrink-0 bg-signal px-3 py-1.5 font-mono text-xs font-bold text-[#faf6ee] uppercase">
+      <input
+        type="number"
+        min="0"
+        max="59"
+        bind:value={seconds}
+        aria-label="Segundos"
+        class="w-full border-2 px-2 py-1.5 text-center font-mono text-xs font-bold"
+      />
+      <button
+        type="submit"
+        class="tactile-btn shrink-0 bg-signal px-3 py-1.5 font-mono text-xs font-bold text-[#faf6ee] uppercase"
+      >
         Usar
       </button>
     </form>

@@ -46,12 +46,24 @@
     <p class="text-xs font-medium text-graphite">
       Corrige o quita lo que sobre. Lo que ya has acertado y el reloj se conservan.
     </p>
-    <textarea bind:value={text} rows="14" aria-label="Letra" class="w-full border-2 p-3 font-mono text-xs leading-relaxed sm:text-sm"></textarea>
+    <textarea
+      bind:value={text}
+      rows="14"
+      aria-label="Letra"
+      class="w-full border-2 p-3 font-mono text-xs leading-relaxed sm:text-sm"></textarea>
     <div class="flex justify-end gap-2.5">
-      <button type="button" class="tactile-btn bg-aged px-4 py-2 text-xs font-bold uppercase" onclick={() => dialog.close()}>
+      <button
+        type="button"
+        class="tactile-btn bg-aged px-4 py-2 text-xs font-bold uppercase"
+        onclick={() => dialog.close()}
+      >
         Cancelar
       </button>
-      <button type="submit" class="tactile-btn bg-signal px-4 py-2 text-xs font-extrabold text-[#faf6ee] uppercase" disabled={!text.trim()}>
+      <button
+        type="submit"
+        class="tactile-btn bg-signal px-4 py-2 text-xs font-extrabold text-[#faf6ee] uppercase"
+        disabled={!text.trim()}
+      >
         Guardar cambios
       </button>
     </div>

@@ -76,7 +76,9 @@
 
     <!-- Disco decorativo -->
     <div class="hidden justify-center md:flex" aria-hidden="true">
-      <div class="record flex h-52 w-52 items-center justify-center rounded-full border-2 border-ink bg-[#161514] shadow-[4px_4px_0_var(--shadow-ink)]">
+      <div
+        class="record flex h-52 w-52 items-center justify-center rounded-full border-2 border-ink bg-[#161514] shadow-[4px_4px_0_var(--shadow-ink)]"
+      >
         <div class="flex h-36 w-36 items-center justify-center rounded-full border border-[#faf6ee]/20">
           <div class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#faf6ee] bg-signal">
             <div class="h-3 w-3 rounded-full bg-[#faf6ee]"></div>
@@ -89,7 +91,12 @@
   {#if recent.items.length > 0}
     <div class="space-y-2 border-t-2 border-ink pt-5">
       <h3 class="font-mono text-[11px] font-bold text-graphite uppercase">Jugadas hace poco</h3>
-      <SongList songs={recent.items} onplay={onselect} onremove={(s) => recent.remove(s.id)} removeLabel="Quitar de recientes" />
+      <SongList
+        songs={recent.items}
+        onplay={onselect}
+        onremove={(s) => recent.remove(s.id)}
+        removeLabel="Quitar de recientes"
+      />
     </div>
   {/if}
 </section>

@@ -46,11 +46,21 @@
   <div class="grid gap-3 sm:grid-cols-2">
     <label class="space-y-1">
       <span class="block font-mono text-[11px] font-bold uppercase">Título</span>
-      <input bind:value={title} type="text" placeholder="Nombre de la canción" class="w-full border-2 px-3 py-2 text-sm font-bold" />
+      <input
+        bind:value={title}
+        type="text"
+        placeholder="Nombre de la canción"
+        class="w-full border-2 px-3 py-2 text-sm font-bold"
+      />
     </label>
     <label class="space-y-1">
       <span class="block font-mono text-[11px] font-bold uppercase">Artista</span>
-      <input bind:value={artist} type="text" placeholder="Quién la canta" class="w-full border-2 px-3 py-2 text-sm font-bold" />
+      <input
+        bind:value={artist}
+        type="text"
+        placeholder="Quién la canta"
+        class="w-full border-2 px-3 py-2 text-sm font-bold"
+      />
     </label>
   </div>
 
@@ -71,8 +81,7 @@
       bind:value={lyrics}
       rows="10"
       placeholder="Pega aquí la letra completa. Las etiquetas tipo [Estribillo] o (x2) se quitan solas."
-      class="w-full border-2 p-3 font-mono text-xs leading-relaxed sm:text-sm"
-    ></textarea>
+      class="w-full border-2 p-3 font-mono text-xs leading-relaxed sm:text-sm"></textarea>
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-3">
