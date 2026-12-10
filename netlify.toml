@@ -1,0 +1,17 @@
+# Configuración de Netlify: cómo construir y publicar la web.
+# Netlify la lee sola al conectar el repositorio; no hace falta tocar nada en su panel.
+
+[build]
+  # Antes de construir comprueba tipos, formato y tests: si algo falla, no se publica
+  command = "npm run check && npm run format:check && npx vitest run && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Los archivos de assets/ llevan un código en el nombre que cambia con cada
+# versión (index-B46hzsGU.js), así que el navegador puede guardarlos para siempre
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

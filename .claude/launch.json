@@ -3,9 +3,9 @@
   "configurations": [
     { "name": "dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 5173 },
     {
-      "name": "pages",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "preview", "--base", "/TeLaSabes/", "--port", "4173", "--strictPort"],
+      "name": "preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--", "--port", "4173", "--strictPort"],
       "port": 4173
     }
   ]
