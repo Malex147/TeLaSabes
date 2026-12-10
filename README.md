@@ -35,7 +35,7 @@ Y abre http://localhost:5173.
 
 ## Publicación
 
-Está en [Netlify](https://www.netlify.com), conectada al repositorio: con cada push a `main` se publica sola. La configuración está en [`netlify.toml`](netlify.toml): antes de construir comprueba tipos, formato y tests, y si algo falla no se publica.
+Está en [Netlify](https://www.netlify.com), conectada al repositorio: con cada push a `main` se publica sola. La configuración está en [`netlify.toml`](netlify.toml): antes de construir comprueba tipos y tests, y si algo falla no se publica.
 
 Se puede instalar en el móvil como una app (PWA): en Android, Chrome ofrece "Instalar aplicación"; en iPhone, Compartir → "Añadir a pantalla de inicio". Los iconos se generan desde `public/favicon.svg` con `npm run icons`.
 

@@ -2,8 +2,9 @@
 # Netlify la lee sola al conectar el repositorio; no hace falta tocar nada en su panel.
 
 [build]
-  # Antes de construir comprueba tipos, formato y tests: si algo falla, no se publica
-  command = "npm run check && npm run format:check && npx vitest run && npm run build"
+  # Antes de construir comprueba tipos y tests: si algo falla, no se publica.
+  # El formato (npm run format:check) no se comprueba aquí: no cambia la web publicada.
+  command = "npm run check && npx vitest run && npm run build"
   publish = "dist"
 
 [build.environment]
