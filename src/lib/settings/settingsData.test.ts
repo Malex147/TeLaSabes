@@ -13,6 +13,7 @@ describe('parseSettings', () => {
       vocalMode: 'omit',
       timerMode: 'countdown',
       countdownDuration: 300,
+      guessMode: 'audio',
       randomMode: 'artist',
       randomLang: 'es',
       randomGenre: 'rock',

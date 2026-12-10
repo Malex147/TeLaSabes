@@ -55,19 +55,22 @@ function createRoulette() {
     return null
   }
 
-  async function fromStyle(current: string): Promise<Song | null> {
+  /** Qué canciones valen: no la que se está jugando y, si se pide, con audio */
+  type Wanted = (t: { title: string; preview?: string }) => boolean
+
+  async function fromStyle(wanted: Wanted): Promise<Song | null> {
     for (const seed of pickSeeds(settings.randomLang, settings.randomGenre, SEED_ATTEMPTS)) {
       status = `Buscando algo de ${seed}…`
-      const tracks = uniqueSongs(await searchItunes(seed.toLowerCase())).filter((t) => titleKey(t.title) !== current)
+      const tracks = uniqueSongs(await searchItunes(seed.toLowerCase())).filter(wanted)
       const song = await firstWithLyrics(shuffled(tracks).slice(0, TRACKS_PER_SEED))
       if (song) return song
     }
     return null
   }
 
-  async function fromArtist(artist: { id: number; name: string }, current: string): Promise<Song | null> {
+  async function fromArtist(artist: { id: number; name: string }, wanted: Wanted): Promise<Song | null> {
     status = `Buscando canciones de ${artist.name}…`
-    const tracks = uniqueSongs(await artistTracks(String(artist.id))).filter((t) => titleKey(t.title) !== current)
+    const tracks = uniqueSongs(await artistTracks(String(artist.id))).filter(wanted)
     return firstWithLyrics(shuffled(tracks).slice(0, ARTIST_ATTEMPTS))
   }
 
@@ -75,15 +78,17 @@ function createRoulette() {
    * Busca una canción al azar con los filtros actuales. Si no hay conexión o
    * no encuentra nada, prueba con una de las guardadas. Devuelve null si no
    * consigue ninguna. `currentTitle` evita repetir la canción que se está jugando.
+   * Con `needPreview` solo elige canciones con fragmento de audio.
    */
-  async function spin(currentTitle = ''): Promise<Song | null> {
+  async function spin(currentTitle = '', { needPreview = false } = {}): Promise<Song | null> {
     if (spinning) return null
     spinning = true
     const current = titleKey(currentTitle)
     const artist = settings.randomMode === 'artist' ? settings.randomArtist : null
+    const wanted: Wanted = (t) => titleKey(t.title) !== current && (!needPreview || !!t.preview)
 
     try {
-      const song = artist ? await fromArtist(artist, current) : await fromStyle(current)
+      const song = artist ? await fromArtist(artist, wanted) : await fromStyle(wanted)
       if (song) {
         status = ''
         return song
@@ -91,7 +96,7 @@ function createRoulette() {
 
       // Plan B: una de las guardadas (del artista, si se ha elegido uno)
       const sameArtist = (s: Song) => !artist || normalizeWord(s.artist) === normalizeWord(artist.name)
-      const fromSaved = saved.items.filter((s) => titleKey(s.title) !== current && sameArtist(s))
+      const fromSaved = saved.items.filter((s) => wanted(s) && sameArtist(s))
       if (fromSaved.length > 0) {
         status = 'No he podido buscar en internet; te pongo una de tus guardadas.'
         return $state.snapshot(pickOne(fromSaved))
@@ -107,6 +112,10 @@ function createRoulette() {
   }
 
   return {
+    /** false en el modo artista mientras no se haya elegido uno */
+    get ready() {
+      return settings.randomMode === 'style' || settings.randomArtist !== null
+    },
     get spinning() {
       return spinning
     },

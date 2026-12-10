@@ -15,9 +15,10 @@
     onsearch: () => void
     onpaste: () => void
     onrandom: () => void
+    onguess: () => void
     onselect: (song: Song) => void
   }
-  let { current, oncontinue, onsearch, onpaste, onrandom, onselect }: Props = $props()
+  let { current, oncontinue, onsearch, onpaste, onrandom, onguess, onselect }: Props = $props()
 </script>
 
 <section class="tactile-card space-y-8 p-6 sm:p-10">
@@ -87,6 +88,18 @@
       </div>
     </div>
   </div>
+
+  <button
+    type="button"
+    class="group flex w-full flex-wrap items-center justify-between gap-3 border-2 border-dashed border-ink/50 p-4 text-left transition hover:border-signal hover:bg-aged"
+    onclick={onguess}
+  >
+    <span>
+      <span class="block font-display text-xl font-black italic group-hover:text-signal">¿Y al revés?</span>
+      <span class="block text-sm text-graphite">Adivina la canción a partir de una estrofa.</span>
+    </span>
+    <span class="font-mono text-xs font-bold uppercase">Adivinar →</span>
+  </button>
 
   {#if recent.items.length > 0}
     <div class="space-y-2 border-t-2 border-ink pt-5">

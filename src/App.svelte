@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Song } from './lib/core'
   import GameScreen from './lib/components/GameScreen.svelte'
+  import GuessScreen from './lib/components/GuessScreen.svelte'
   import HomeScreen from './lib/components/HomeScreen.svelte'
   import SongsScreen from './lib/components/SongsScreen.svelte'
   import SettingsDialog from './lib/components/SettingsDialog.svelte'
@@ -8,7 +9,7 @@
   import { recent } from './lib/library/library.svelte'
   import { roulette } from './lib/random/roulette.svelte'
 
-  type View = 'home' | 'play' | 'songs'
+  type View = 'home' | 'play' | 'guess' | 'songs'
 
   let song = $state<Song | null>(null)
   let view = $state<View>('home')
@@ -36,34 +37,42 @@
 
   const tabs: { id: Exclude<View, 'home'>; label: string }[] = [
     { id: 'play', label: 'Jugar' },
+    { id: 'guess', label: 'Adivinar' },
     { id: 'songs', label: 'Canciones' },
   ]
 </script>
 
 <main class="mx-auto flex max-w-5xl flex-col gap-5 p-4 sm:p-6">
-  <header class="flex items-center justify-between gap-3">
+  <!--
+    En móvil las pestañas bajan a una fila propia (order-last + w-full);
+    desde sm se ponen en la misma fila, a la derecha (sm:ml-auto).
+  -->
+  <header class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="font-display text-2xl font-black italic sm:text-3xl">
       <button type="button" class="text-left hover:opacity-80" title="Ir al inicio" onclick={() => (view = 'home')}>
         ¿Te la <span class="text-signal">sabes</span>?
       </button>
     </h1>
 
+    <nav
+      class="order-last flex w-full border-2 border-ink bg-cream shadow-[3px_3px_0_var(--shadow-ink)] sm:order-none sm:ml-auto sm:w-auto"
+    >
+      {#each tabs as tab (tab.id)}
+        <button
+          type="button"
+          class={[
+            'flex-1 px-3 py-1.5 text-xs font-extrabold tracking-wider uppercase transition disabled:opacity-40 sm:flex-none sm:px-4',
+            view === tab.id ? 'bg-ink text-cream' : 'hover:bg-aged',
+          ]}
+          disabled={tab.id === 'play' && !song}
+          onclick={() => (view = tab.id)}
+        >
+          {tab.label}
+        </button>
+      {/each}
+    </nav>
+
     <div class="flex items-center gap-3">
-      <nav class="flex border-2 border-ink bg-cream shadow-[3px_3px_0_var(--shadow-ink)]">
-        {#each tabs as tab (tab.id)}
-          <button
-            type="button"
-            class={[
-              'px-3 py-1.5 text-xs font-extrabold tracking-wider uppercase transition disabled:opacity-40 sm:px-4',
-              view === tab.id ? 'bg-ink text-cream' : 'hover:bg-aged',
-            ]}
-            disabled={tab.id === 'play' && !song}
-            onclick={() => (view = tab.id)}
-          >
-            {tab.label}
-          </button>
-        {/each}
-      </nav>
       <button
         type="button"
         class="tactile-btn bg-cream px-2 py-1.5 text-base leading-none"
@@ -96,9 +105,15 @@
       onsearch={() => openSongs('search')}
       onpaste={() => openSongs('paste')}
       onrandom={playRandom}
+      onguess={() => (view = 'guess')}
       onselect={play}
     />
   {/if}
+
+  <!-- También se oculta en vez de quitarse, para no perder la ronda -->
+  <div class:hidden={view !== 'guess'}>
+    <GuessScreen onplay={play} />
+  </div>
 
   <div class:hidden={view !== 'songs'}>
     <SongsScreen onselect={play} bind:tab={songsTab} />

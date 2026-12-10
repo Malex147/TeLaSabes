@@ -9,6 +9,7 @@ Juego para comprobar cuánto te sabes la letra de una canción. Eliges una canci
 - **Pistas:** el botón _Pista_ destapa una palabra. Pulsar una palabra tapada enseña su inicial; pulsarla otra vez la destapa.
 - **Reloj:** cronómetro o cuenta atrás, a elegir en el propio reloj.
 - **Expresiones vocales** ("yeah", "oh", "lalala"…): en los ajustes (⚙) puedes hacer que acepten cualquier variante o que vengan ya destapadas.
+- **Adivina la canción:** por letra (sale una estrofa al azar y puedes pedir más; las que contienen el título salen al final, con él tapado) o por sonido (suena 1 s del fragmento y puedes pedir más tiempo: 1, 2, 4, 7, 11 y 16 s).
 - **Letra con errores:** durante la partida puedes quitar líneas sobrantes (✂) o editar la letra entera (✎) sin perder lo acertado.
 
 ## Puesta en marcha
@@ -51,6 +52,7 @@ src/
     ├── services/       Búsqueda de canciones y letras en las APIs
     ├── library/        Canciones guardadas y recientes
     ├── random/         Canción aleatoria: artistas por idioma y estilo
+    ├── guess/          "Adivina la canción": estrofas, pistas y respuestas. Con tests.
     ├── settings/       Ajustes del jugador
     └── components/     Pantallas y piezas de la interfaz
 ```

@@ -3,6 +3,7 @@
  * forma segura (sin Svelte ni localStorage, para poder probarlo).
  */
 import type { TimerMode, VocalMode } from '../core'
+import type { GuessMode } from '../guess/round'
 import { GENRES, LANGUAGES, type Genre, type Language } from '../random/seeds'
 
 export interface Settings {
@@ -10,6 +11,8 @@ export interface Settings {
   timerMode: TimerMode
   /** Duración de la cuenta atrás, en segundos */
   countdownDuration: number
+  /** "Adivina la canción": por la letra o por el sonido */
+  guessMode: GuessMode
   /** Canción aleatoria: por idioma y estilo, o de un artista concreto */
   randomMode: 'style' | 'artist'
   randomLang: Language | 'any'
@@ -22,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   vocalMode: 'flexible',
   timerMode: 'stopwatch',
   countdownDuration: 180,
+  guessMode: 'lyrics',
   randomMode: 'style',
   randomLang: 'any',
   randomGenre: 'any',
@@ -58,6 +62,7 @@ export function parseSettings(raw: string | null): Settings {
     timerMode: oneOf(data.timerMode, ['stopwatch', 'countdown'] as const, d.timerMode),
     countdownDuration:
       Number.isInteger(duration) && duration >= 10 && duration <= 99 * 60 + 59 ? duration : d.countdownDuration,
+    guessMode: oneOf(data.guessMode, ['lyrics', 'audio'] as const, d.guessMode),
     randomMode: oneOf(data.randomMode, ['style', 'artist'] as const, d.randomMode),
     randomArtist: parseArtist(data.randomArtist),
     randomLang: oneOf(
