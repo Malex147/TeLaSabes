@@ -19,6 +19,7 @@
     stats,
     setTimer,
     setVocalMode,
+    couldBeLonger,
     tick,
     togglePause,
     type Song,
@@ -236,7 +237,12 @@
 
     <div class="flex flex-col gap-3">
       <div class="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
-        <WordInput bind:this={input} disabled={!isActive(game)} onguess={handleGuess} />
+        <WordInput
+          bind:this={input}
+          disabled={!isActive(game)}
+          onguess={handleGuess}
+          shouldwait={(text) => couldBeLonger(game, text)}
+        />
         <Scoreboard {game} onpause={handlePause} onsettimer={handleSetTimer} />
       </div>
 

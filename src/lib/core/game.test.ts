@@ -12,6 +12,7 @@ import {
   setTimer,
   setVocalMode,
   stats,
+  couldBeLonger,
   tick,
   togglePause,
   type Song,
@@ -21,6 +22,22 @@ const song = (lyrics: string): Song => ({ title: 'Test', artist: 'Tester', lyric
 
 /** Texto de las palabras destapadas, en orden */
 const revealedTexts = (g: ReturnType<typeof createGame>) => g.words.filter((w) => w.revealed).map((w) => w.text)
+
+describe('couldBeLonger', () => {
+  it('detecta palabras ocultas que empiezan igual', () => {
+    const g = createGame(song('de dejar mundo'))
+    expect(couldBeLonger(g, 'de')).toBe(true)
+    expect(couldBeLonger(g, 'DÉ')).toBe(true)
+    expect(couldBeLonger(g, 'dejar')).toBe(false)
+    expect(couldBeLonger(g, 'mundo')).toBe(false)
+  })
+
+  it('ignora las que ya están destapadas', () => {
+    const g = createGame(song('de dejar'))
+    guess(g, 'dejar')
+    expect(couldBeLonger(g, 'de')).toBe(false)
+  })
+})
 
 describe('guess', () => {
   it('destapa todas las apariciones de la palabra', () => {

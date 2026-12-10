@@ -16,6 +16,8 @@ export interface SearchResult {
   artist: string
   album: string
   cover: string
+  /** Fragmento de audio (solo los que vienen de iTunes) */
+  preview: string
   /** Si ya la tenemos (venía en LRCLIB); si no, hay que usar resolveLyrics */
   lyrics: string | null
 }
@@ -46,7 +48,7 @@ export function mergeResults(itunes: ItunesTrack[], lrclib: LrclibTrack[]): Sear
     add({ ...t, lyrics: findMatchingLyrics(t, lrclib) })
   }
   for (const l of lrclib) {
-    add({ ...l, title: tidyTitle(l.title, l.artist), cover: '' })
+    add({ ...l, title: tidyTitle(l.title, l.artist), cover: '', preview: '' })
   }
   return results
 }

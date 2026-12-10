@@ -28,6 +28,7 @@ export function addToList(list: StoredSong[], song: Song, max: number, now = Dat
     lyrics: song.lyrics,
     addedAt: now,
   }
+  if (song.preview) entry.preview = song.preview
   return [entry, ...list.filter((s) => !sameSong(s, song))].slice(0, max)
 }
 

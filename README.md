@@ -1,0 +1,81 @@
+# ¿Te la sabes?
+
+Juego para comprobar cuánto te sabes la letra de una canción. Eliges una canción, la letra aparece tapada y vas escribiendo las palabras que recuerdes, en el orden que quieras. Cada palabra que aciertas se destapa en todos los sitios donde sale.
+
+## Cómo se juega
+
+- **Elige canción:** búscala por título o artista, pide una al azar (por idioma y estilo, o de un artista concreto), elige una de tus guardadas o pega la letra a mano.
+- **Escribe palabras:** se comprueban mientras escribes, sin pulsar Enter. Si lo escrito puede ser el principio de una palabra más larga ("de" mientras "dejar" sigue tapada), espera un momento por si sigues escribiendo; Enter confirma al instante.
+- **Pistas:** el botón _Pista_ destapa una palabra. Pulsar una palabra tapada enseña su inicial; pulsarla otra vez la destapa.
+- **Reloj:** cronómetro o cuenta atrás, a elegir en el propio reloj.
+- **Expresiones vocales** ("yeah", "oh", "lalala"…): en los ajustes (⚙) puedes hacer que acepten cualquier variante o que vengan ya destapadas.
+- **Letra con errores:** durante la partida puedes quitar líneas sobrantes (✂) o editar la letra entera (✎) sin perder lo acertado.
+
+## Puesta en marcha
+
+Necesitas [Node.js](https://nodejs.org) 20.19 o posterior.
+
+```sh
+npm install
+npm run dev
+```
+
+Y abre http://localhost:5173.
+
+| Script            | Qué hace                                                        |
+| ----------------- | --------------------------------------------------------------- |
+| `npm run dev`     | Servidor de desarrollo con recarga al guardar                   |
+| `npm run build`   | Genera la versión para publicar en `dist/`                      |
+| `npm run preview` | Sirve `dist/` para probarla                                     |
+| `npm run check`   | Comprueba los tipos (Svelte y TypeScript)                       |
+| `npm test`        | Tests con Vitest (`npx vitest run` para una sola pasada)        |
+| `npm run format`  | Formatea el código con Prettier (`format:check` solo comprueba) |
+
+## Tecnología
+
+- [Svelte 5](https://svelte.dev) (runes) con TypeScript, sin SvelteKit: es una sola página.
+- [Vite](https://vite.dev) para desarrollo y build.
+- [Tailwind CSS 4](https://tailwindcss.com) para los estilos.
+- [Vitest](https://vitest.dev) para los tests.
+- Fuentes incluidas con [Fontsource](https://fontsource.org): Fraunces, Plus Jakarta Sans y JetBrains Mono.
+
+## Estructura
+
+```
+src/
+├── App.svelte          Cabecera y cambio entre pantallas
+├── app.css             Colores, tema claro/oscuro y estilos comunes
+└── lib/
+    ├── core/           Lógica del juego, sin Svelte: limpiar y trocear letras,
+    │                   comparar palabras, estado de la partida. Con tests.
+    ├── services/       Búsqueda de canciones y letras en las APIs
+    ├── library/        Canciones guardadas y recientes
+    ├── random/         Canción aleatoria: artistas por idioma y estilo
+    ├── settings/       Ajustes del jugador
+    └── components/     Pantallas y piezas de la interfaz
+```
+
+La lógica (`core/`) no sabe nada de la interfaz: los componentes guardan la partida en un `$state` y llaman a sus funciones (`guess`, `hintNext`, `giveUp`…).
+
+## De dónde salen las canciones
+
+- [iTunes Search API](https://performance-partners.apple.com/search-api): títulos, artistas, portadas y fragmentos de audio de 30 s.
+- [LRCLIB](https://lrclib.net): letras.
+- [lyrics.ovh](https://lyricsovh.docs.apiary.io): letras, si LRCLIB no la tiene.
+
+Si no se encuentra una letra, se puede pegar a mano (hay un acceso directo para buscarla en Genius).
+
+## Datos guardados
+
+Todo se guarda en el navegador (`localStorage`), no hay servidor ni cuentas:
+
+| Clave                | Contenido                      |
+| -------------------- | ------------------------------ |
+| `telasabes:saved`    | Canciones guardadas (hasta 40) |
+| `telasabes:recent`   | Últimas canciones jugadas (3)  |
+| `telasabes:settings` | Ajustes                        |
+| `telasabes:theme`    | Tema claro u oscuro            |
+
+## Versión anterior
+
+`legacy/index.html` es el juego original (antes _lyricQuest_), en un solo archivo. Se conserva como referencia y no forma parte del build.

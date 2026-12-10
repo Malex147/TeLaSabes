@@ -11,6 +11,12 @@ describe('sameSong', () => {
 })
 
 describe('addToList', () => {
+  it('conserva el fragmento de audio si lo hay', () => {
+    const [withPreview] = addToList([], { ...song('Una'), preview: 'https://x/a.m4a' }, 3)
+    expect(withPreview.preview).toBe('https://x/a.m4a')
+    expect('preview' in addToList([], song('Dos'), 3)[0]).toBe(false)
+  })
+
   it('añade al principio', () => {
     const list = addToList(addToList([], song('Una'), 3), song('Dos'), 3)
     expect(list.map((s) => s.title)).toEqual(['Dos', 'Una'])

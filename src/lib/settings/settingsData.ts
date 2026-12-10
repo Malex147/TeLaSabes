@@ -10,20 +10,33 @@ export interface Settings {
   timerMode: TimerMode
   /** Duración de la cuenta atrás, en segundos */
   countdownDuration: number
+  /** Canción aleatoria: por idioma y estilo, o de un artista concreto */
+  randomMode: 'style' | 'artist'
   randomLang: Language | 'any'
   randomGenre: Genre | 'any'
+  /** Artista elegido para el modo 'artist' (id de iTunes y nombre) */
+  randomArtist: { id: number; name: string } | null
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   vocalMode: 'flexible',
   timerMode: 'stopwatch',
   countdownDuration: 180,
+  randomMode: 'style',
   randomLang: 'any',
   randomGenre: 'any',
+  randomArtist: null,
 }
 
 const oneOf = <T>(value: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback
+
+function parseArtist(value: unknown): Settings['randomArtist'] {
+  const a = value as { id?: unknown; name?: unknown } | null
+  return a && Number.isInteger(a.id) && typeof a.name === 'string' && a.name
+    ? { id: a.id as number, name: a.name }
+    : null
+}
 
 /**
  * Lee los ajustes guardados. Cualquier valor que falte o no sea válido (p. ej.
@@ -45,6 +58,8 @@ export function parseSettings(raw: string | null): Settings {
     timerMode: oneOf(data.timerMode, ['stopwatch', 'countdown'] as const, d.timerMode),
     countdownDuration:
       Number.isInteger(duration) && duration >= 10 && duration <= 99 * 60 + 59 ? duration : d.countdownDuration,
+    randomMode: oneOf(data.randomMode, ['style', 'artist'] as const, d.randomMode),
+    randomArtist: parseArtist(data.randomArtist),
     randomLang: oneOf(
       data.randomLang,
       LANGUAGES.map((l) => l.value),

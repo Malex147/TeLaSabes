@@ -44,7 +44,7 @@
     loading = null
 
     if (lyrics) {
-      onselect({ title: result.title, artist: result.artist, cover: result.cover, lyrics })
+      onselect({ title: result.title, artist: result.artist, cover: result.cover, preview: result.preview, lyrics })
     } else {
       missing = result
     }

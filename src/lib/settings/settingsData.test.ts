@@ -13,8 +13,10 @@ describe('parseSettings', () => {
       vocalMode: 'omit',
       timerMode: 'countdown',
       countdownDuration: 300,
+      randomMode: 'artist',
       randomLang: 'es',
       randomGenre: 'rock',
+      randomArtist: { id: 15036754, name: 'Extremoduro' },
     }
     expect(parseSettings(JSON.stringify(s))).toEqual(s)
   })
@@ -24,5 +26,10 @@ describe('parseSettings', () => {
       JSON.stringify({ vocalMode: 'permissive', countdownDuration: 3, randomLang: 'ja', timerMode: 'countdown' }),
     )
     expect(s).toEqual({ ...DEFAULT_SETTINGS, timerMode: 'countdown' })
+  })
+
+  it('descarta un artista mal guardado', () => {
+    expect(parseSettings(JSON.stringify({ randomArtist: { id: 'x', name: 'Y' } })).randomArtist).toBeNull()
+    expect(parseSettings(JSON.stringify({ randomArtist: { id: 3 } })).randomArtist).toBeNull()
   })
 })

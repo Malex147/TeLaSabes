@@ -17,6 +17,8 @@ export interface Song {
   artist: string
   cover?: string
   lyrics: string
+  /** Fragmento de audio de iTunes, si lo hay (para el futuro "adivina la canción") */
+  preview?: string
 }
 
 /**
@@ -126,6 +128,17 @@ export function isFinished(game: Game): boolean {
  * oculta, destapa todas sus apariciones y las devuelve (si no, lista vacía).
  * Lo primero que se escribe arranca el reloj.
  */
+/**
+ * ¿Lo escrito es el principio de alguna palabra oculta más larga?
+ * ("de" mientras "dejar" sigue oculta). Sirve para esperar un poco antes de
+ * comprobar, por si el jugador aún no ha terminado de escribir.
+ */
+export function couldBeLonger(game: Game, input: string): boolean {
+  const norm = normalizeWord(input)
+  if (!norm) return false
+  return game.words.some((w) => !w.revealed && w.norm.length > norm.length && w.norm.startsWith(norm))
+}
+
 export function guess(game: Game, input: string): Word[] {
   if (!isActive(game)) return []
   const norm = normalizeWord(input)

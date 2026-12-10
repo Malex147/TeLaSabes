@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { cleanTitle, mergeResults, tidyTitle } from './catalog'
 
-const itunes = (title: string, artist: string, album = '') => ({ title, artist, album, cover: `${title}.jpg` })
+const itunes = (title: string, artist: string, album = '') => ({
+  title,
+  artist,
+  album,
+  cover: `${title}.jpg`,
+  preview: '',
+})
 const lrclib = (title: string, artist: string, lyrics = 'x'.repeat(50)) => ({ title, artist, album: '', lyrics })
 
 describe('mergeResults', () => {
