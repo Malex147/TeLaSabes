@@ -5,13 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>¿Te la sabes?</title>
+    <meta
+      name="description"
+      content="Juego de letras de canciones: completa la letra palabra a palabra o adivina la canción por una estrofa o por cómo suena."
+    />
+
+    <!-- Para instalarla como app (PWA): nombre, iconos y colores -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Te la sabes" />
+    <!-- Color de la barra de estado del móvil; el script de abajo lo cambia en tema oscuro -->
+    <meta name="theme-color" content="#f4efe6" />
     <script>
       // Aplica el tema antes de pintar (si no, se vería un destello del tema claro).
       // Si no se ha elegido nunca, se usa el del sistema operativo.
       try {
         const saved = localStorage.getItem('telasabes:theme')
         const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches
-        if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark')
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141311')
+        }
       } catch {}
     </script>
   </head>

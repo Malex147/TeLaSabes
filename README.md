@@ -23,14 +23,21 @@ npm run dev
 
 Y abre http://localhost:5173.
 
-| Script            | Qué hace                                                        |
-| ----------------- | --------------------------------------------------------------- |
-| `npm run dev`     | Servidor de desarrollo con recarga al guardar                   |
-| `npm run build`   | Genera la versión para publicar en `dist/`                      |
-| `npm run preview` | Sirve `dist/` para probarla                                     |
-| `npm run check`   | Comprueba los tipos (Svelte y TypeScript)                       |
-| `npm test`        | Tests con Vitest (`npx vitest run` para una sola pasada)        |
-| `npm run format`  | Formatea el código con Prettier (`format:check` solo comprueba) |
+| Script            | Qué hace                                                         |
+| ----------------- | ---------------------------------------------------------------- |
+| `npm run dev`     | Servidor de desarrollo con recarga al guardar                    |
+| `npm run build`   | Genera la versión para publicar en `dist/`                       |
+| `npm run preview` | Sirve `dist/` para probarla                                      |
+| `npm run check`   | Comprueba los tipos (Svelte y TypeScript)                        |
+| `npm test`        | Tests con Vitest (`npx vitest run` para una sola pasada)         |
+| `npm run format`  | Formatea el código con Prettier (`format:check` solo comprueba)  |
+| `npm run icons`   | Genera los iconos PNG de la app a partir de `public/favicon.svg` |
+
+## Publicación
+
+Se publica sola en GitHub Pages (https://malex147.github.io/TeLaSabes/) con cada push a `main`: el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) comprueba tipos, formato y tests, construye y publica. Si algo falla, no se publica.
+
+Se puede instalar en el móvil como una app (PWA): en Android, Chrome ofrece "Instalar aplicación"; en iPhone, Compartir → "Añadir a pantalla de inicio". Los iconos se generan desde `public/favicon.svg` con `npm run icons`.
 
 ## Tecnología
 

@@ -1,0 +1,17 @@
+{
+  "name": "¿Te la sabes?",
+  "short_name": "Te la sabes",
+  "description": "Juego de letras de canciones: completa la letra palabra a palabra o adivina la canción por una estrofa o por cómo suena.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141311",
+  "theme_color": "#141311",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

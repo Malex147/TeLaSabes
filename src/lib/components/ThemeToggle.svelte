@@ -11,6 +11,8 @@
     dark = !dark
     document.documentElement.classList.toggle('dark', dark)
     localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light')
+    // La barra de estado del móvil, del mismo color que el fondo
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141311' : '#f4efe6')
   }
 </script>
 
