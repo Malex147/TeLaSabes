@@ -1,6 +1,7 @@
 <!--
   Elegir un artista: se escribe el nombre y aparece una lista de artistas de
-  iTunes para escoger el bueno (hay muchos que se llaman parecido).
+  iTunes para escoger el bueno (hay muchos que se llaman parecido, o igual).
+  Cada uno lleva la portada de un disco y un par de canciones para distinguirlos.
 -->
 <script lang="ts">
   import { tick } from 'svelte'
@@ -82,11 +83,24 @@
           <li class="border-b border-ink/20 last:border-b-0">
             <button
               type="button"
-              class="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left hover:bg-aged"
+              class="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-aged"
               onclick={() => choose(a)}
             >
-              <span class="truncate text-sm font-bold">{a.name}</span>
-              <span class="shrink-0 font-mono text-[11px] text-graphite">{a.genre}</span>
+              <!-- iTunes no da fotos de artistas: usamos la portada de un disco suyo -->
+              {#if a.cover}
+                <img src={a.cover} alt="" class="h-10 w-10 shrink-0 border border-ink object-cover" loading="lazy" />
+              {:else}
+                <span class="h-10 w-10 shrink-0 border border-ink/30 bg-aged"></span>
+              {/if}
+              <span class="min-w-0 flex-1">
+                <span class="flex items-baseline justify-between gap-3">
+                  <span class="truncate text-sm font-bold">{a.name}</span>
+                  <span class="shrink-0 font-mono text-[11px] text-graphite">{a.genre}</span>
+                </span>
+                {#if a.songs.length > 0}
+                  <span class="block truncate font-mono text-[11px] text-graphite">{a.songs.join(' · ')}</span>
+                {/if}
+              </span>
             </button>
           </li>
         {/each}

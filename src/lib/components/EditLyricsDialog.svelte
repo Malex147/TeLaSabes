@@ -4,6 +4,7 @@
   cierra con Escape y no deja tocar lo de detrás.
 -->
 <script lang="ts">
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   interface Props {
     onapply: (lyrics: string) => void
   }
@@ -40,7 +41,7 @@
         aria-label="Cerrar"
         onclick={() => dialog.close()}
       >
-        ✕
+        <XIcon />
       </button>
     </div>
     <p class="text-xs font-medium text-graphite">

@@ -5,6 +5,8 @@
   - Por sonido: suena 1 s del fragmento y se puede pedir más tiempo.
 -->
 <script lang="ts">
+  import DiceFiveIcon from 'phosphor-svelte/lib/DiceFiveIcon'
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   import { tick } from 'svelte'
   import type { Song } from '../core'
   import {
@@ -21,6 +23,7 @@
   } from '../guess/round'
   import { GENRES, LANGUAGES } from '../random/seeds'
   import { roulette } from '../random/roulette.svelte'
+  import type { ItunesTrack } from '../services/itunes'
   import { settings } from '../settings/settings.svelte'
   import AudioClip from './AudioClip.svelte'
   import RandomFilters from './RandomFilters.svelte'
@@ -33,6 +36,8 @@
   let { onplay }: Props = $props()
 
   let round = $state<Round | null>(null)
+  /** En el modo artista, sus canciones: el campo de respuesta sugiere solo de ellas */
+  let catalog = $state<ItunesTrack[] | null>(null)
   let answerInput = $state<SongAnswer>()
   let clip = $state<AudioClip>()
   /** Último fallo, para sacudir el campo un momento */
@@ -54,11 +59,15 @@
 
   async function newRound() {
     const audio = settings.guessMode === 'audio'
+    // Se mira antes de girar: si cambian los filtros a mitad de ronda, no afecta a esta
+    const artist = settings.randomMode === 'artist' ? settings.randomArtist : null
     for (let i = 0; i < TRIES; i++) {
-      const song = await roulette.spin(round?.song.title, { needPreview: audio })
+      const song = await roulette.spin(round?.song.title, { needPreview: audio, hidden: true })
       if (!song) return
       const next = audio ? createAudioRound(song) : createRound(song)
       if (next) {
+        // Ya está descargada (la ha usado la ruleta); si falla, se busca en todo iTunes
+        catalog = artist ? await roulette.artistSongs(artist.id).catch(() => null) : null
         round = next
         await tick() // esperar a que existan el reproductor y el campo
         answerInput?.focus()
@@ -130,7 +139,7 @@
       disabled={roulette.spinning || !roulette.ready}
       onclick={newRound}
     >
-      <span class={['inline-block', roulette.spinning && 'animate-spin']}>🎲</span>
+      <DiceFiveIcon size={18} class={roulette.spinning ? 'dice-roll' : ''} />
       {roulette.spinning ? 'Buscando…' : round ? 'Otra canción' : 'Empezar'}
     </button>
   </div>
@@ -234,7 +243,7 @@
       </div>
     {:else}
       <div class:shake={wrong}>
-        <SongAnswer bind:this={answerInput} onanswer={handleAnswer} />
+        <SongAnswer bind:this={answerInput} songs={catalog} onanswer={handleAnswer} />
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -260,7 +269,7 @@
       <ul class="space-y-1">
         {#each round.attempts.filter((a) => !a.correct) as a, i (i)}
           <li class="font-mono text-xs text-graphite">
-            <span class="font-bold text-signal">✗</span>
+            <XIcon class="inline align-[-2px] text-signal" />
             {a.title}{a.artist ? ` — ${a.artist}` : ''}
           </li>
         {/each}

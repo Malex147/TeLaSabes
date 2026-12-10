@@ -3,6 +3,8 @@
   Si hay una partida a medias, ofrece seguir con ella.
 -->
 <script lang="ts">
+  import DiceFiveIcon from 'phosphor-svelte/lib/DiceFiveIcon'
+  import ArrowRightIcon from 'phosphor-svelte/lib/ArrowRightIcon'
   import type { Song } from '../core'
   import { recent } from '../library/library.svelte'
   import { roulette } from '../random/roulette.svelte'
@@ -58,7 +60,7 @@
           disabled={roulette.spinning}
           onclick={onrandom}
         >
-          <span class={['inline-block', roulette.spinning && 'animate-spin']}>🎲</span>
+          <DiceFiveIcon size={18} class={roulette.spinning ? 'dice-roll' : ''} />
           {roulette.spinning ? 'Buscando…' : 'Al azar'}
         </button>
         <button
@@ -98,7 +100,7 @@
       <span class="block font-display text-xl font-black italic group-hover:text-signal">¿Y al revés?</span>
       <span class="block text-sm text-graphite">Adivina la canción a partir de una estrofa.</span>
     </span>
-    <span class="font-mono text-xs font-bold uppercase">Adivinar →</span>
+    <span class="flex items-center gap-1 font-mono text-xs font-bold uppercase">Adivinar <ArrowRightIcon /></span>
   </button>
 
   {#if recent.items.length > 0}

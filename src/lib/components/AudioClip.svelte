@@ -4,6 +4,8 @@
   que aún no (casi vacío) y por dónde va (naranja).
 -->
 <script lang="ts">
+  import PlayIcon from 'phosphor-svelte/lib/PlayIcon'
+  import StopIcon from 'phosphor-svelte/lib/StopIcon'
   interface Props {
     src: string
     /** Segundos que se pueden escuchar ahora */
@@ -83,7 +85,7 @@
       aria-label={playing ? 'Parar' : `Escuchar ${seconds} s`}
       onclick={() => (playing ? stop() : play())}
     >
-      {playing ? '■' : '▶'}
+      {#if playing}<StopIcon size={20} weight="fill" />{:else}<PlayIcon size={20} weight="fill" />{/if}
     </button>
 
     <div class="relative h-8 flex-1 overflow-hidden border-2 border-ink bg-ink/10" aria-hidden="true">

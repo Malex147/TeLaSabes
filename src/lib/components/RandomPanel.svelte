@@ -1,5 +1,6 @@
 <!-- Canción aleatoria: por idioma y estilo, o de un artista concreto. -->
 <script lang="ts">
+  import DiceFiveIcon from 'phosphor-svelte/lib/DiceFiveIcon'
   import type { Song } from '../core'
   import { roulette } from '../random/roulette.svelte'
   import { settings } from '../settings/settings.svelte'
@@ -32,7 +33,7 @@
       disabled={roulette.spinning || !roulette.ready}
       onclick={spin}
     >
-      <span class={['inline-block text-base', roulette.spinning && 'dice-roll']}>🎲</span>
+      <DiceFiveIcon size={18} class={roulette.spinning ? 'dice-roll' : ''} />
       {roulette.spinning ? 'Buscando…' : 'Girar'}
     </button>
     {#if settings.randomMode === 'style'}
@@ -51,20 +52,3 @@
     <p class="font-mono text-xs text-graphite">{roulette.status}</p>
   {/if}
 </div>
-
-<style>
-  .dice-roll {
-    animation: roll 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-  }
-  @keyframes roll {
-    25% {
-      transform: rotate(-18deg) scale(1.12);
-    }
-    50% {
-      transform: rotate(18deg) scale(1.16);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-</style>

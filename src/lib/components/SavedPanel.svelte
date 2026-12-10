@@ -20,7 +20,7 @@
 
 {#if saved.items.length === 0}
   <p class="py-6 text-center text-sm text-graphite">
-    Aún no tienes canciones guardadas. Durante una partida, pulsa ☆ para guardar la canción.
+    Aún no tienes canciones guardadas. Durante una partida, pulsa la estrella para guardar la canción.
   </p>
 {:else}
   <div class="space-y-4">

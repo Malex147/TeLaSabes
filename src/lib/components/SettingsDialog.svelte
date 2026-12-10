@@ -1,5 +1,6 @@
 <!-- Ventana de ajustes. Los cambios se guardan solos (ver settings.svelte.ts). -->
 <script lang="ts">
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   import { formatTime } from '../format'
   import { settings } from '../settings/settings.svelte'
 
@@ -38,7 +39,7 @@
         aria-label="Cerrar"
         onclick={() => dialog.close()}
       >
-        ✕
+        <XIcon />
       </button>
     </div>
 

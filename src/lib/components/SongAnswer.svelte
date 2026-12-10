@@ -2,16 +2,21 @@
   Campo para responder qué canción es. Sugiere canciones de iTunes mientras
   se escribe: elegir una manda título y artista. Enter sin ninguna marcada
   manda solo lo escrito (por si la canción no está en iTunes).
+  Si se le pasa `songs` (las canciones de un artista), sugiere solo de esa
+  lista, sin buscar en internet.
 -->
 <script lang="ts">
   import { normalizeWord } from '../core'
+  import { matchSongs } from '../random/tracks'
   import { searchItunes, type ItunesTrack } from '../services/itunes'
 
   interface Props {
     disabled?: boolean
+    /** Si se da, las sugerencias salen solo de aquí (p. ej. las canciones de un artista) */
+    songs?: ItunesTrack[] | null
     onanswer: (answer: { title: string; artist?: string }) => void
   }
-  let { disabled = false, onanswer }: Props = $props()
+  let { disabled = false, songs = null, onanswer }: Props = $props()
 
   let query = $state('')
   let suggestions = $state<ItunesTrack[]>([])
@@ -19,10 +24,15 @@
   let active = $state(-1)
   let input: HTMLInputElement
 
-  // Igual que en ArtistPicker: buscar cuando se deja de escribir 300 ms
   $effect(() => {
     const text = query.trim()
     active = -1
+    // Con la lista del artista se filtra aquí mismo, al instante
+    if (songs) {
+      suggestions = matchSongs(songs, text)
+      return
+    }
+    // Si no, igual que en ArtistPicker: buscar en iTunes cuando se deja de escribir 300 ms
     if (text.length < 2) {
       suggestions = []
       return

@@ -4,6 +4,12 @@
   avisan con callbacks (onguess, onpause...) cuando el jugador hace algo.
 -->
 <script lang="ts">
+  import StarIcon from 'phosphor-svelte/lib/StarIcon'
+  import DiceFiveIcon from 'phosphor-svelte/lib/DiceFiveIcon'
+  import ArrowCounterClockwiseIcon from 'phosphor-svelte/lib/ArrowCounterClockwiseIcon'
+  import XIcon from 'phosphor-svelte/lib/XIcon'
+  import ScissorsIcon from 'phosphor-svelte/lib/ScissorsIcon'
+  import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon'
   import { untrack } from 'svelte'
   import {
     continueAfterTimeUp,
@@ -192,7 +198,7 @@
             aria-pressed={isSaved}
             onclick={toggleSaved}
           >
-            {isSaved ? '★' : '☆'}
+            <StarIcon size={18} weight={isSaved ? 'fill' : 'bold'} />
           </button>
           <button
             type="button"
@@ -202,7 +208,7 @@
             disabled={roulette.spinning}
             onclick={onrandom}
           >
-            <span class={['inline-block', roulette.spinning && 'animate-spin']}>🎲</span>
+            <DiceFiveIcon size={18} class={roulette.spinning ? 'dice-roll' : ''} />
           </button>
           <button
             type="button"
@@ -229,7 +235,7 @@
             aria-label="Reiniciar la partida"
             onclick={restart}
           >
-            ↺
+            <ArrowCounterClockwiseIcon size={18} />
           </button>
         </div>
       </div>
@@ -280,26 +286,26 @@
     <div class="mb-4 flex flex-wrap items-center justify-end gap-2">
       {#if trimming}
         <span class="mr-auto font-mono text-[11px] font-bold text-stamp-crimson">
-          Pulsa ✕ en las líneas que sobran.
+          Pulsa <XIcon class="inline align-[-2px]" /> en las líneas que sobran.
         </span>
       {/if}
       <button
         type="button"
         class={[
-          'tactile-btn px-2.5 py-1.5 text-[11px] font-bold tracking-wider uppercase',
+          'tactile-btn flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-bold tracking-wider uppercase',
           trimming ? 'bg-stamp-crimson text-[#faf6ee]' : 'bg-cream',
         ]}
         aria-pressed={trimming}
         onclick={() => (trimming = !trimming)}
       >
-        {trimming ? 'Listo' : '✂ Recortar líneas'}
+        {#if trimming}Listo{:else}<ScissorsIcon size={14} /> Recortar líneas{/if}
       </button>
       <button
         type="button"
-        class="tactile-btn bg-cream px-2.5 py-1.5 text-[11px] font-bold tracking-wider uppercase"
+        class="tactile-btn flex items-center gap-1.5 bg-cream px-2.5 py-1.5 text-[11px] font-bold tracking-wider uppercase"
         onclick={() => editDialog.open(game.song.lyrics)}
       >
-        ✎ Editar letra
+        <PencilSimpleIcon size={14} /> Editar letra
       </button>
     </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUnwantedVersion, uniqueSongs } from './tracks'
+import { isUnwantedVersion, matchSongs, uniqueSongs } from './tracks'
 
 const track = (title: string, album = 'Disco') => ({ title, artist: 'Extremoduro', album, cover: '', preview: '' })
 const titles = (list: { title: string }[]) => list.map((t) => t.title)
@@ -31,5 +31,37 @@ describe('isUnwantedVersion', () => {
     expect(isUnwantedVersion('Live Forever')).toBe(false)
     expect(isUnwantedVersion('Mix Tape')).toBe(false)
     expect(isUnwantedVersion('Live Forever (Live at Knebworth)')).toBe(true)
+  })
+})
+
+describe('matchSongs', () => {
+  const songs = [
+    track('So Payaso'),
+    track('Ama, Ama, Ama y Ensancha el Alma'),
+    track('Salir'),
+    track('La Vereda de la Puerta de Atrás (Remastered)'),
+  ]
+  const match = (query: string) => titles(matchSongs(songs, query))
+
+  it('busca por el principio de cada palabra, sin tildes ni mayúsculas', () => {
+    expect(match('payas')).toEqual(['So Payaso'])
+    expect(match('ATRAS')).toEqual(['La Vereda de la Puerta de Atrás (Remastered)'])
+  })
+
+  it('vale con trozos de varias palabras, en cualquier orden', () => {
+    expect(match('ensan ama')).toEqual(['Ama, Ama, Ama y Ensancha el Alma'])
+  })
+
+  it('pone primero las que empiezan por lo escrito', () => {
+    expect(titles(matchSongs([track('Dulce Salir'), track('Salir')], 'sal'))).toEqual(['Salir', 'Dulce Salir'])
+  })
+
+  it('no busca dentro de los añadidos entre paréntesis', () => {
+    expect(match('remas')).toEqual([])
+  })
+
+  it('sin texto o sin coincidencias, nada', () => {
+    expect(match('  ')).toEqual([])
+    expect(match('extremo')).toEqual([])
   })
 })

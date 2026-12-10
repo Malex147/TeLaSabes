@@ -3,6 +3,7 @@
   cuántas palabras tendrá la partida y cuántas etiquetas se van a quitar.
 -->
 <script lang="ts">
+  import ArrowUpRightIcon from 'phosphor-svelte/lib/ArrowUpRightIcon'
   import { cleanLyrics, parseLyrics, type Song } from '../core'
   import { saved } from '../library/library.svelte'
 
@@ -73,7 +74,7 @@
         rel="noopener noreferrer"
         class="font-mono text-[11px] font-bold text-signal underline-offset-2 hover:underline"
       >
-        Buscarla en Genius ↗
+        Buscarla en Genius <ArrowUpRightIcon class="inline align-[-1px]" />
       </a>
     </div>
     <textarea

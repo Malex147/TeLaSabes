@@ -39,14 +39,36 @@ function shuffled<T>(list: T[]): T[] {
 
 const titleKey = (title: string) => normalizeWord(cleanTitle(title))
 
+/**
+ * Las canciones de cada artista, ya limpias (sin directos, remixes...).
+ * Se guardan para no descargarlas otra vez en cada ronda: las usan la
+ * ruleta y las sugerencias al responder en Adivinar.
+ */
+const catalogs = new Map<number, Promise<ItunesTrack[]>>()
+
+function artistSongs(artistId: number): Promise<ItunesTrack[]> {
+  let catalog = catalogs.get(artistId)
+  if (!catalog) {
+    catalog = artistTracks(String(artistId)).then(uniqueSongs)
+    // Si falla (sin conexión), no guardamos el fallo: se reintentará
+    catalog.catch(() => catalogs.delete(artistId))
+    catalogs.set(artistId, catalog)
+  }
+  return catalog
+}
+
 function createRoulette() {
   let spinning = $state(false)
   let status = $state('')
+  /** Al adivinar, los mensajes no dicen qué canción ni qué artista se está probando */
+  let secret = false
+  let tried = 0
 
   /** La primera de las candidatas cuya letra encontremos */
   async function firstWithLyrics(candidates: ItunesTrack[]): Promise<Song | null> {
     for (const t of candidates) {
-      status = `Buscando la letra de «${t.title}»…`
+      tried++
+      status = secret ? `Buscando una canción con letra (intento ${tried})…` : `Buscando la letra de «${t.title}»…`
       const lyrics = await resolveLyrics({ ...t, lyrics: null })
       if (lyrics && lyrics.trim().length > MIN_LYRICS) {
         return { title: t.title, artist: t.artist, cover: t.cover, preview: t.preview, lyrics }
@@ -60,7 +82,7 @@ function createRoulette() {
 
   async function fromStyle(wanted: Wanted): Promise<Song | null> {
     for (const seed of pickSeeds(settings.randomLang, settings.randomGenre, SEED_ATTEMPTS)) {
-      status = `Buscando algo de ${seed}…`
+      status = secret ? 'Buscando canciones…' : `Buscando algo de ${seed}…`
       const tracks = uniqueSongs(await searchItunes(seed.toLowerCase())).filter(wanted)
       const song = await firstWithLyrics(shuffled(tracks).slice(0, TRACKS_PER_SEED))
       if (song) return song
@@ -70,7 +92,7 @@ function createRoulette() {
 
   async function fromArtist(artist: { id: number; name: string }, wanted: Wanted): Promise<Song | null> {
     status = `Buscando canciones de ${artist.name}…`
-    const tracks = uniqueSongs(await artistTracks(String(artist.id))).filter(wanted)
+    const tracks = (await artistSongs(artist.id)).filter(wanted)
     return firstWithLyrics(shuffled(tracks).slice(0, ARTIST_ATTEMPTS))
   }
 
@@ -79,10 +101,13 @@ function createRoulette() {
    * no encuentra nada, prueba con una de las guardadas. Devuelve null si no
    * consigue ninguna. `currentTitle` evita repetir la canción que se está jugando.
    * Con `needPreview` solo elige canciones con fragmento de audio.
+   * Con `hidden` los mensajes no desvelan la canción (para Adivinar).
    */
-  async function spin(currentTitle = '', { needPreview = false } = {}): Promise<Song | null> {
+  async function spin(currentTitle = '', { needPreview = false, hidden = false } = {}): Promise<Song | null> {
     if (spinning) return null
     spinning = true
+    secret = hidden
+    tried = 0
     const current = titleKey(currentTitle)
     const artist = settings.randomMode === 'artist' ? settings.randomArtist : null
     const wanted: Wanted = (t) => titleKey(t.title) !== current && (!needPreview || !!t.preview)
@@ -123,6 +148,7 @@ function createRoulette() {
       return status
     },
     spin,
+    artistSongs,
   }
 }
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import GearSixIcon from 'phosphor-svelte/lib/GearSixIcon'
+  import IconContext from 'phosphor-svelte/lib/IconContext'
   import type { Song } from './lib/core'
   import GameScreen from './lib/components/GameScreen.svelte'
   import GuessScreen from './lib/components/GuessScreen.svelte'
@@ -42,82 +44,86 @@
   ]
 </script>
 
-<main class="mx-auto flex max-w-5xl flex-col gap-5 p-4 sm:p-6">
-  <!--
+<!-- Estilo de todos los iconos (Phosphor): trazo grueso, como los bordes de la app.
+     Son decorativos: los botones ya dicen lo que hacen con aria-label o con su texto. -->
+<IconContext values={{ weight: 'bold', 'aria-hidden': 'true' }}>
+  <main class="mx-auto flex max-w-5xl flex-col gap-5 p-4 sm:p-6">
+    <!--
     En móvil las pestañas bajan a una fila propia (order-last + w-full);
     desde sm se ponen en la misma fila, a la derecha (sm:ml-auto).
   -->
-  <header class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="font-display text-2xl font-black italic sm:text-3xl">
-      <button type="button" class="text-left hover:opacity-80" title="Ir al inicio" onclick={() => (view = 'home')}>
-        ¿Te la <span class="text-signal">sabes</span>?
-      </button>
-    </h1>
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="font-display text-2xl font-black italic sm:text-3xl">
+        <button type="button" class="text-left hover:opacity-80" title="Ir al inicio" onclick={() => (view = 'home')}>
+          ¿Te la <span class="text-signal">sabes</span>?
+        </button>
+      </h1>
 
-    <nav
-      class="order-last flex w-full border-2 border-ink bg-cream shadow-[3px_3px_0_var(--shadow-ink)] sm:order-none sm:ml-auto sm:w-auto"
-    >
-      {#each tabs as tab (tab.id)}
+      <nav
+        class="order-last flex w-full border-2 border-ink bg-cream shadow-[3px_3px_0_var(--shadow-ink)] sm:order-none sm:ml-auto sm:w-auto"
+      >
+        {#each tabs as tab (tab.id)}
+          <button
+            type="button"
+            class={[
+              'flex-1 px-3 py-1.5 text-xs font-extrabold tracking-wider uppercase transition disabled:opacity-40 sm:flex-none sm:px-4',
+              view === tab.id ? 'bg-ink text-cream' : 'hover:bg-aged',
+            ]}
+            disabled={tab.id === 'play' && !song}
+            onclick={() => (view = tab.id)}
+          >
+            {tab.label}
+          </button>
+        {/each}
+      </nav>
+
+      <div class="flex items-center gap-3">
         <button
           type="button"
-          class={[
-            'flex-1 px-3 py-1.5 text-xs font-extrabold tracking-wider uppercase transition disabled:opacity-40 sm:flex-none sm:px-4',
-            view === tab.id ? 'bg-ink text-cream' : 'hover:bg-aged',
-          ]}
-          disabled={tab.id === 'play' && !song}
-          onclick={() => (view = tab.id)}
+          class="tactile-btn flex h-9 w-9 items-center justify-center bg-cream"
+          title="Ajustes"
+          aria-label="Ajustes"
+          onclick={() => settingsDialog.open()}
         >
-          {tab.label}
+          <GearSixIcon size={20} />
         </button>
-      {/each}
-    </nav>
+        <ThemeToggle />
+      </div>
+    </header>
 
-    <div class="flex items-center gap-3">
-      <button
-        type="button"
-        class="tactile-btn bg-cream px-2 py-1.5 text-base leading-none"
-        title="Ajustes"
-        aria-label="Ajustes"
-        onclick={() => settingsDialog.open()}
-      >
-        ⚙
-      </button>
-      <ThemeToggle />
-    </div>
-  </header>
-
-  <!--
+    <!--
     La partida se oculta con CSS en vez de quitarse, para no perderla al ir al
     buscador de canciones. {#key song} la crea de nuevo cuando cambia la canción.
   -->
-  {#if song}
-    <div class:hidden={view !== 'play'}>
-      {#key song}
-        <GameScreen {song} visible={view === 'play'} onrandom={playRandom} />
-      {/key}
+    {#if song}
+      <div class:hidden={view !== 'play'}>
+        {#key song}
+          <GameScreen {song} visible={view === 'play'} onrandom={playRandom} />
+        {/key}
+      </div>
+    {/if}
+
+    {#if view === 'home'}
+      <HomeScreen
+        current={song}
+        oncontinue={() => (view = 'play')}
+        onsearch={() => openSongs('search')}
+        onpaste={() => openSongs('paste')}
+        onrandom={playRandom}
+        onguess={() => (view = 'guess')}
+        onselect={play}
+      />
+    {/if}
+
+    <!-- También se oculta en vez de quitarse, para no perder la ronda -->
+    <div class:hidden={view !== 'guess'}>
+      <GuessScreen onplay={play} />
     </div>
-  {/if}
 
-  {#if view === 'home'}
-    <HomeScreen
-      current={song}
-      oncontinue={() => (view = 'play')}
-      onsearch={() => openSongs('search')}
-      onpaste={() => openSongs('paste')}
-      onrandom={playRandom}
-      onguess={() => (view = 'guess')}
-      onselect={play}
-    />
-  {/if}
+    <div class:hidden={view !== 'songs'}>
+      <SongsScreen onselect={play} bind:tab={songsTab} />
+    </div>
+  </main>
 
-  <!-- También se oculta en vez de quitarse, para no perder la ronda -->
-  <div class:hidden={view !== 'guess'}>
-    <GuessScreen onplay={play} />
-  </div>
-
-  <div class:hidden={view !== 'songs'}>
-    <SongsScreen onselect={play} bind:tab={songsTab} />
-  </div>
-</main>
-
-<SettingsDialog bind:this={settingsDialog} />
+  <SettingsDialog bind:this={settingsDialog} />
+</IconContext>

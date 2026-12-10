@@ -1,5 +1,9 @@
 <!-- Aviso de fin de partida: ganada, rendido o sin tiempo. -->
 <script lang="ts">
+  import TrophyIcon from 'phosphor-svelte/lib/TrophyIcon'
+  import HourglassSimpleIcon from 'phosphor-svelte/lib/HourglassSimpleIcon'
+  import FlagIcon from 'phosphor-svelte/lib/FlagIcon'
+  import DiceFiveIcon from 'phosphor-svelte/lib/DiceFiveIcon'
   import type { Game } from '../core'
   import { elapsedSeconds, stats } from '../core'
   import { formatTime } from '../format'
@@ -43,7 +47,9 @@
 >
   <div class="flex items-center gap-3.5">
     <div class="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-ink text-2xl {content.tone}">
-      {game.status === 'won' ? '★' : '■'}
+      {#if game.status === 'won'}<TrophyIcon size={26} />{:else if game.status === 'timeup'}<HourglassSimpleIcon
+          size={26}
+        />{:else}<FlagIcon size={26} />{/if}
     </div>
     <div>
       <h3 class="font-display text-lg font-black italic sm:text-xl">{content.title}</h3>
@@ -58,10 +64,10 @@
     {/if}
     <button
       type="button"
-      class="tactile-btn bg-amber-300 px-3 py-2 text-xs font-extrabold text-[#161514] uppercase hover:bg-amber-400"
+      class="tactile-btn flex items-center gap-1.5 bg-amber-300 px-3 py-2 text-xs font-extrabold text-[#161514] uppercase hover:bg-amber-400"
       onclick={onrandom}
     >
-      🎲 Otra al azar
+      <DiceFiveIcon size={16} /> Otra al azar
     </button>
     <button
       type="button"

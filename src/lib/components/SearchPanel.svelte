@@ -4,6 +4,7 @@
   pegarla a mano (`onpaste`).
 -->
 <script lang="ts">
+  import ArrowRightIcon from 'phosphor-svelte/lib/ArrowRightIcon'
   import type { Song } from '../core'
   import { resolveLyrics, searchCatalog, type SearchResult } from '../services/catalog'
 
@@ -83,7 +84,7 @@
         class="tactile-btn bg-cream px-3 py-1.5 text-xs font-bold uppercase"
         onclick={() => onpaste({ title: m.title, artist: m.artist, cover: m.cover })}
       >
-        Pegarla a mano →
+        Pegarla a mano <ArrowRightIcon class="inline align-[-1px]" />
       </button>
     </div>
   {/if}

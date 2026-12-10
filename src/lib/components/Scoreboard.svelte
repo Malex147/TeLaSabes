@@ -1,5 +1,8 @@
 <!-- Marcador: palabras acertadas, reloj (pulsándolo se configura) y pausa. -->
 <script lang="ts">
+  import HourglassSimpleIcon from 'phosphor-svelte/lib/HourglassSimpleIcon'
+  import TimerIcon from 'phosphor-svelte/lib/TimerIcon'
+  import CaretDownIcon from 'phosphor-svelte/lib/CaretDownIcon'
   import type { Game, TimerMode } from '../core'
   import { isFinished, stats } from '../core'
   import { formatTime } from '../format'
@@ -54,11 +57,14 @@
     disabled={isFinished(game)}
     onclick={() => (menuOpen = !menuOpen)}
   >
-    <span class="text-[10px] text-graphite">{isCountdown ? '↓' : '↑'}</span>
+    {#if isCountdown}<HourglassSimpleIcon size={12} class="text-graphite" />{:else}<TimerIcon
+        size={12}
+        class="text-graphite"
+      />{/if}
     <span class="text-sm font-extrabold tracking-wider" class:text-stamp-amber={warning} class:urgent>
       {formatTime(game.timer.seconds)}
     </span>
-    <span class="text-[9px] text-graphite">▼</span>
+    <CaretDownIcon size={10} class="text-graphite" />
   </button>
 
   <button

@@ -1,5 +1,6 @@
 <!-- Lista de canciones guardadas o recientes: pulsar para jugar, ✕ para quitar. -->
 <script lang="ts">
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   import type { StoredSong } from '../library/songList'
 
   interface Props {
@@ -34,7 +35,7 @@
         aria-label="{removeLabel}: {song.title}"
         onclick={() => onremove(song)}
       >
-        ✕
+        <XIcon />
       </button>
     </li>
   {/each}

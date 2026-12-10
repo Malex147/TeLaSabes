@@ -4,6 +4,7 @@
   quitar esa línea.
 -->
 <script lang="ts">
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   import type { Line, Word } from '../core'
   import WordTile from './WordTile.svelte'
 
@@ -47,7 +48,7 @@
               aria-label="Quitar la línea {verseNumbers[i]}"
               onclick={() => onremoveline?.(sourceIndex)}
             >
-              ✕
+              <XIcon />
             </button>
           {:else}
             {String(verseNumbers[i]).padStart(2, '0')}

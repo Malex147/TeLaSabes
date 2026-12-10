@@ -17,6 +17,12 @@ export interface ItunesArtist {
   id: number
   name: string
   genre: string
+  /**
+   * Para distinguir a los que se llaman igual (en iTunes hay varios "Quevedo"):
+   * la portada de un disco suyo y un par de canciones. iTunes no da fotos de artistas.
+   */
+  cover: string
+  songs: string[]
 }
 
 interface ItunesItem {
@@ -30,7 +36,7 @@ interface ItunesItem {
   primaryGenreName?: string
 }
 
-interface ItunesResponse {
+export interface ItunesResponse {
   results?: ItunesItem[]
 }
 
@@ -41,13 +47,40 @@ export const searchItunes = memoize(async (query: string): Promise<ItunesTrack[]
   return toTracks(await request(`${BASE}/search?term=${encodeURIComponent(query)}&entity=song&limit=12`))
 })
 
+/** Cuántas canciones de muestra enseñar de cada artista */
+const SAMPLE_SONGS = 2
+
 /** Busca artistas por nombre, para elegir el bueno entre los que se llaman parecido */
 export const searchArtists = memoize(async (query: string): Promise<ItunesArtist[]> => {
   const data = await request(`${BASE}/search?term=${encodeURIComponent(query)}&entity=musicArtist&limit=8`)
-  return (data?.results ?? [])
+  const artists = (data?.results ?? [])
     .filter((a) => a.artistId && a.artistName)
-    .map((a) => ({ id: a.artistId!, name: a.artistName!, genre: a.primaryGenreName ?? '' }))
+    .map((a) => ({ id: a.artistId!, name: a.artistName!, genre: a.primaryGenreName ?? '', cover: '', songs: [] }))
+  if (artists.length === 0) return artists
+
+  // Una sola consulta para todos: lookup admite varios ids separados por comas,
+  // y `limit` cuenta por artista. Si falla, se enseñan sin portada ni canciones.
+  const ids = artists.map((a) => a.id).join(',')
+  return addSamples(artists, await request(`${BASE}/lookup?id=${ids}&entity=song&limit=${SAMPLE_SONGS}`))
 })
+
+/**
+ * Reparte las canciones de un lookup de varios artistas. Vienen en orden: la
+ * fila del artista y después sus canciones. (El artistId de cada canción no
+ * sirve: en una colaboración es el de la pareja, p. ej. "Bizarrap & Quevedo").
+ */
+export function addSamples(artists: ItunesArtist[], data: ItunesResponse | null): ItunesArtist[] {
+  const byId = new Map(artists.map((a) => [a.id, { ...a, songs: [...a.songs] }]))
+  let current: ItunesArtist | undefined
+  for (const item of data?.results ?? []) {
+    if (item.wrapperType === 'artist') current = byId.get(item.artistId!)
+    else if (current && item.wrapperType === 'track' && item.trackName) {
+      current.cover ||= item.artworkUrl100 ?? ''
+      current.songs.push(item.trackName)
+    }
+  }
+  return artists.map((a) => byId.get(a.id)!)
+}
 
 /** Hasta 200 canciones de un artista (solo suyas, no de otros que se llamen parecido) */
 export const artistTracks = memoize(async (artistId: string): Promise<ItunesTrack[]> => {

@@ -4,6 +4,7 @@
   palabra que se escriba.
 -->
 <script lang="ts">
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   import type { TimerMode } from '../core'
   import { formatTime } from '../format'
 
@@ -43,7 +44,7 @@
       aria-label="Cerrar"
       onclick={onclose}
     >
-      ✕
+      <XIcon />
     </button>
   </div>
 
