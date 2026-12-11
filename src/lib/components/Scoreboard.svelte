@@ -4,7 +4,7 @@
   import TimerIcon from 'phosphor-svelte/lib/TimerIcon'
   import CaretDownIcon from 'phosphor-svelte/lib/CaretDownIcon'
   import type { Game, TimerMode } from '../core'
-  import { isFinished, stats } from '../core'
+  import { gamePoints, isFinished, stats } from '../core'
   import { formatTime } from '../format'
   import TimerMenu from './TimerMenu.svelte'
 
@@ -29,6 +29,7 @@
   }
 
   const s = $derived(stats(game))
+  const points = $derived(gamePoints(game))
   const isCountdown = $derived(game.timer.mode === 'countdown')
   const urgent = $derived(isCountdown && game.timer.seconds > 0 && game.timer.seconds <= 10)
   const warning = $derived(isCountdown && game.timer.seconds > 10 && game.timer.seconds <= 30)
@@ -47,6 +48,14 @@
     <span class="text-graphite">/</span>
     <span class="font-bold text-graphite">{s.total}</span>
     <span class="ml-0.5 hidden text-[10px] font-bold text-signal sm:inline">({s.percent}%)</span>
+  </div>
+
+  <div
+    class="flex items-center gap-1 border-[1.5px] border-ink bg-recessed px-2 py-0.5"
+    title="Puntos: +10 por palabra, +5 si viste la inicial, −10 con pista. Si la completas, terminar rápido los multiplica hasta ×2 (en menos de 10 min)."
+  >
+    <span class="text-sm font-extrabold">{points.total}</span>
+    <span class="text-[10px] font-bold text-graphite">pts</span>
   </div>
 
   <button

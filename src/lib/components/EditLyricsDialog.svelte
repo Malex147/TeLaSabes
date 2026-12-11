@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import XIcon from 'phosphor-svelte/lib/XIcon'
+  import { openDialog } from '../router/router.svelte'
   interface Props {
     onapply: (lyrics: string) => void
   }
@@ -16,7 +17,7 @@
   /** El padre la abre con el texto actual de la letra */
   export function open(lyrics: string) {
     text = lyrics
-    dialog.showModal()
+    openDialog(dialog) // el botón atrás la cierra
   }
 
   function apply(e: SubmitEvent) {

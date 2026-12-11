@@ -3,4 +3,5 @@
 export * from './game'
 export * from './lyrics'
 export * from './normalize'
+export * from './points'
 export * from './vocals'

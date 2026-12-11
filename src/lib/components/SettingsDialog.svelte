@@ -1,13 +1,14 @@
 <!-- Ventana de ajustes. Los cambios se guardan solos (ver settings.svelte.ts). -->
 <script lang="ts">
   import XIcon from 'phosphor-svelte/lib/XIcon'
+  import { openDialog } from '../router/router.svelte'
   import { formatTime } from '../format'
   import { settings } from '../settings/settings.svelte'
 
   let dialog: HTMLDialogElement
 
   export function open() {
-    dialog.showModal()
+    openDialog(dialog) // el botón atrás la cierra
   }
 
   const vocalOptions = [

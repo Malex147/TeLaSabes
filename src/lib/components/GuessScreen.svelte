@@ -6,6 +6,8 @@
 -->
 <script lang="ts">
   import DiceFiveIcon from 'phosphor-svelte/lib/DiceFiveIcon'
+  import FireIcon from 'phosphor-svelte/lib/FireIcon'
+  import TrophyIcon from 'phosphor-svelte/lib/TrophyIcon'
   import XIcon from 'phosphor-svelte/lib/XIcon'
   import { tick } from 'svelte'
   import type { Song } from '../core'
@@ -21,6 +23,8 @@
     type GuessMode,
     type Round,
   } from '../guess/round'
+  import { guessRecords } from '../guess/records.svelte'
+  import { categoryKey, emptyRecord, roundPoints } from '../guess/score'
   import { GENRES, LANGUAGES } from '../random/seeds'
   import { roulette } from '../random/roulette.svelte'
   import type { ItunesTrack } from '../services/itunes'
@@ -43,6 +47,11 @@
   /** Último fallo, para sacudir el campo un momento */
   let wrong = $state(false)
 
+  /** Categoría de récords de la ronda en juego (se fija al empezarla) */
+  let roundCategory = $state<{ key: string; label: string } | null>(null)
+  /** Cómo ha ido la ronda, una vez apuntada en los récords */
+  let result = $state<{ points: number; newBest: boolean; lostStreak: number } | null>(null)
+
   /** Cuántas canciones probar si alguna no sirve (sin estrofas aprovechables) */
   const TRIES = 3
 
@@ -52,12 +61,37 @@
   ]
 
   function setMode(mode: GuessMode) {
+    if (round && round.mode !== mode) {
+      skip() // cambiar de modo a mitad de ronda cuenta como saltarla
+      round = null
+    }
     settings.guessMode = mode
-    // Una ronda del otro modo ya no tiene sentido
-    if (round && round.mode !== mode) round = null
+  }
+
+  /**
+   * Apunta la ronda en los récords, solo una vez y solo si ha terminado.
+   * Se llama al acertar, al rendirse y al saltarla.
+   */
+  function record() {
+    if (!round || !roundCategory || result || round.status === 'playing') return
+    const won = round.status === 'won'
+    const streakBefore = guessRecords.all[roundCategory.key]?.streak ?? 0
+    const points = roundPoints(round)
+    const newBest = guessRecords.add(roundCategory.key, roundCategory.label, { won, points })
+    result = { points, newBest, lostStreak: won ? 0 : streakBefore }
+  }
+
+  /** Pasar a otra sin responder rompe la racha: si no, bastaría con saltar las difíciles */
+  function skip() {
+    if (round?.status !== 'playing') return
+    giveUp(round)
+    record()
   }
 
   async function newRound() {
+    skip()
+    // La categoría se fija ahora: si cambian los filtros a mitad de ronda, no afecta a esta
+    const category = currentCategory
     const audio = settings.guessMode === 'audio'
     // Se mira antes de girar: si cambian los filtros a mitad de ronda, no afecta a esta
     const artist = settings.randomMode === 'artist' ? settings.randomArtist : null
@@ -66,6 +100,8 @@
       if (!song) return
       const next = audio ? createAudioRound(song) : createRound(song)
       if (next) {
+        roundCategory = category
+        result = null
         // Ya está descargada (la ha usado la ruleta); si falla, se busca en todo iTunes
         catalog = artist ? await roulette.artistSongs(artist.id).catch(() => null) : null
         round = next
@@ -87,10 +123,18 @@
 
   function handleAnswer(guess: { title: string; artist?: string }) {
     if (!round) return
-    if (!answer(round, guess)) {
+    if (answer(round, guess)) {
+      record()
+    } else {
       wrong = true
       setTimeout(() => (wrong = false), 400)
     }
+  }
+
+  function surrender() {
+    if (!round) return
+    giveUp(round)
+    record()
   }
 
   /** Resumen de los filtros para el desplegable ("De Extremoduro", "Pop · Español") */
@@ -102,6 +146,25 @@
     const genre = GENRES.find((g) => g.value === settings.randomGenre)!.label
     return settings.randomLang === 'any' && settings.randomGenre === 'any' ? 'Cualquier canción' : `${genre} · ${lang}`
   })
+
+  /** Categoría de los filtros actuales (null en modo artista sin artista elegido) */
+  const currentCategory = $derived.by(() => {
+    const mode = settings.guessMode === 'audio' ? 'por sonido' : 'por letra'
+    if (settings.randomMode === 'artist') {
+      const artist = settings.randomArtist
+      return artist
+        ? { key: categoryKey(settings.guessMode, { artistId: artist.id }), label: `${artist.name} · ${mode}` }
+        : null
+    }
+    const key = categoryKey(settings.guessMode, { lang: settings.randomLang, genre: settings.randomGenre })
+    return { key, label: `${source} · ${mode}` }
+  })
+
+  /** Los récords que se enseñan: los de la ronda en juego o, sin ronda, los de los filtros */
+  const shownCategory = $derived(round && roundCategory ? roundCategory : currentCategory)
+  const stats = $derived(
+    shownCategory ? (guessRecords.all[shownCategory.key] ?? emptyRecord(shownCategory.label)) : null,
+  )
 
   const finished = $derived(round !== null && round.status !== 'playing')
   const left = $derived(round ? round.total - round.shown : 0)
@@ -136,6 +199,7 @@
     <button
       type="button"
       class="tactile-btn flex items-center gap-2 bg-amber-300 px-4 py-2.5 text-xs font-extrabold tracking-wider text-[#161514] uppercase hover:bg-amber-400"
+      title={round?.status === 'playing' && stats?.streak ? 'Saltar esta canción rompe la racha' : undefined}
       disabled={roulette.spinning || !roulette.ready}
       onclick={newRound}
     >
@@ -168,6 +232,25 @@
       <RandomFilters />
     </div>
   </details>
+
+  {#if stats && shownCategory}
+    <!-- Marcador de la categoría: racha, mejor racha y puntos -->
+    <div
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-2 border-ink bg-aged px-3 py-2 font-mono text-xs"
+      aria-label="Récords de {shownCategory.label}"
+    >
+      <span class="flex items-center gap-1.5 font-bold" title="Aciertos seguidos">
+        <FireIcon size={16} weight="fill" class={stats.streak > 0 ? 'text-signal' : 'text-graphite'} />
+        Racha {stats.streak}
+      </span>
+      <span class="flex items-center gap-1.5" title="Mejor racha">
+        <TrophyIcon size={16} class="text-graphite" /> Mejor {stats.bestStreak}
+      </span>
+      <span>{stats.points} pts</span>
+      <span class="text-graphite">{stats.won}/{stats.played} acertadas</span>
+      <span class="ml-auto truncate text-graphite">{shownCategory.label}</span>
+    </div>
+  {/if}
 
   {#if roulette.status}
     <p class="font-mono text-xs text-graphite">{roulette.status}</p>
@@ -217,6 +300,20 @@
               Era…
             {/if}
           </p>
+          {#if result}
+            <p class="flex flex-wrap items-center gap-x-3 font-mono text-xs font-bold">
+              {#if round.status === 'won'}
+                <span class="text-emerald-700 dark:text-emerald-400">+{result.points} puntos</span>
+                {#if result.newBest}
+                  <span class="flex items-center gap-1 text-signal">
+                    <TrophyIcon size={14} weight="fill" /> ¡Nueva mejor racha: {stats?.bestStreak}!
+                  </span>
+                {/if}
+              {:else if result.lostStreak > 0}
+                <span class="text-signal">Se acabó la racha de {result.lostStreak}</span>
+              {/if}
+            </p>
+          {/if}
           <p class="truncate font-display text-xl font-black italic">{round.song.title}</p>
           <p class="truncate font-mono text-sm text-graphite">{round.song.artist}</p>
           {#if round.song.preview}
@@ -258,7 +355,7 @@
         <button
           type="button"
           class="tactile-btn bg-rose-200 px-3 py-2 text-xs font-bold text-[#161514] uppercase hover:bg-rose-300"
-          onclick={() => round && giveUp(round)}
+          onclick={surrender}
         >
           Me rindo
         </button>

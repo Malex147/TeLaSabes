@@ -26,12 +26,14 @@
     setTimer,
     setVocalMode,
     couldBeLonger,
+    gamePoints,
     tick,
     togglePause,
     type Song,
     type TimerMode,
   } from '../core'
   import { recent, saved } from '../library/library.svelte'
+  import { songRecords } from '../library/songRecords.svelte'
   import { roulette } from '../random/roulette.svelte'
   import { settings } from '../settings/settings.svelte'
   import EditLyricsDialog from './EditLyricsDialog.svelte'
@@ -98,6 +100,23 @@
     if (isFinished(game)) board?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
 
+  // ─── Puntos y récord de la canción ───
+  const points = $derived(gamePoints(game))
+  /** Cómo queda la partida frente al récord de la canción (al terminarla) */
+  let record = $state<{ previousBest: number | null; newBest: boolean } | null>(null)
+  /** Con qué final se apuntó ya: tras "Seguir sin tiempo" se puede volver a terminar */
+  let recordedStatus: string | null = null
+
+  $effect(() => {
+    if (!isFinished(game)) return
+    const status = game.status
+    untrack(() => {
+      if (recordedStatus === status) return
+      recordedStatus = status
+      record = songRecords.add(game.song, gamePoints(game).total)
+    })
+  })
+
   function handleGuess(text: string): number {
     return guess(game, text).length
   }
@@ -136,6 +155,8 @@
 
   function restart() {
     game = newGame(game.song)
+    record = null
+    recordedStatus = null
     input.clear()
     input.focus()
   }
@@ -275,7 +296,7 @@
     {/if}
 
     {#if isFinished(game)}
-      <EndBanner {game} onrestart={restart} oncontinue={handleContinue} {onrandom} />
+      <EndBanner {game} {points} {record} onrestart={restart} oncontinue={handleContinue} {onrandom} />
     {/if}
 
     {#if roulette.status && !roulette.spinning}
