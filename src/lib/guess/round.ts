@@ -39,12 +39,22 @@ export interface Round {
 
 /** Estrofas con menos palabras que esto no dan pistas ("oh oh oh") */
 const MIN_WORDS = 6
+/** Tamaño de las estrofas: de 3 a 6 versos; las que se parten, en trozos de unos 4 */
+const MIN_LINES = 3
+const MAX_LINES = 6
+const TARGET_LINES = 4
+/** Dos bloques que comparten tanto de su vocabulario son el mismo estribillo con algún cambio */
+const SAME_STANZA = 0.8
 
 /**
- * Trocea la letra en estrofas (separadas por líneas en blanco). Si una
- * "estrofa" es enorme (letras sin líneas en blanco), se parte en trozos.
+ * Trocea la letra en estrofas de tamaño parecido (3 a 6 versos), para que la
+ * dificultad dependa de la canción y no de cómo se subió la letra:
+ * 1. Bloques separados por líneas en blanco.
+ * 2. Fuera los repetidos, aunque cambien un poco (el estribillo sale una vez).
+ * 3. Los bloques cortos (1 o 2 versos) se unen al siguiente.
+ * 4. Los largos se parten en trozos iguales: 9 versos → 5 + 4, no 4 + 4 + 1.
  */
-export function splitStanzas(lyrics: string, linesPerChunk = 4): string[][] {
+export function splitStanzas(lyrics: string): string[][] {
   const blocks = cleanLyrics(lyrics)
     .text.split(/\n\s*\n/)
     .map((block) =>
@@ -55,13 +65,62 @@ export function splitStanzas(lyrics: string, linesPerChunk = 4): string[][] {
     )
     .filter((block) => block.length > 0)
 
-  return blocks.flatMap((block) => (block.length > linesPerChunk * 2 ? chunk(block, linesPerChunk) : [block]))
+  return mergeShort(dropRepeats(blocks)).flatMap((block) =>
+    block.length > MAX_LINES ? splitEvenly(block, Math.round(block.length / TARGET_LINES)) : [block],
+  )
 }
 
-function chunk<T>(list: T[], size: number): T[][] {
-  const parts: T[][] = []
-  for (let i = 0; i < list.length; i += size) parts.push(list.slice(i, i + size))
-  return parts
+const wordSet = (block: string[]) => new Set(block.flatMap(tokenizeLine).map(normalizeWord).filter(Boolean))
+
+/** Parecido entre dos bloques: palabras en común entre palabras en total (índice de Jaccard, de 0 a 1) */
+function similarity(a: Set<string>, b: Set<string>): number {
+  const shared = [...a].filter((w) => b.has(w)).length
+  const total = a.size + b.size - shared
+  return total === 0 ? 0 : shared / total
+}
+
+/** Quita los bloques iguales o casi iguales a uno anterior */
+function dropRepeats(blocks: string[][]): string[][] {
+  const kept: { block: string[]; words: Set<string> }[] = []
+  for (const block of blocks) {
+    const words = wordSet(block)
+    if (!kept.some((k) => similarity(k.words, words) >= SAME_STANZA)) kept.push({ block, words })
+  }
+  return kept.map((k) => k.block)
+}
+
+/** Une los bloques de menos de MIN_LINES versos al siguiente (el último, al anterior) */
+function mergeShort(blocks: string[][]): string[][] {
+  const result: string[][] = []
+  let pending: string[] = []
+  for (const block of blocks) {
+    const joined = [...pending, ...block]
+    if (joined.length < MIN_LINES) {
+      pending = joined
+    } else {
+      result.push(joined)
+      pending = []
+    }
+  }
+  if (pending.length > 0) {
+    if (result.length > 0) result.push([...result.pop()!, ...pending])
+    else result.push(pending)
+  }
+  return result
+}
+
+/** Parte en `parts` trozos lo más iguales posible: 10 en 3 → 4, 3, 3 */
+function splitEvenly<T>(list: T[], parts: number): T[][] {
+  const base = Math.floor(list.length / parts)
+  const extra = list.length % parts
+  const result: T[][] = []
+  let start = 0
+  for (let i = 0; i < parts; i++) {
+    const size = base + (i < extra ? 1 : 0)
+    result.push(list.slice(start, start + size))
+    start += size
+  }
+  return result
 }
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’‘ʼ][\p{L}\p{M}\p{N}]+)*/gu
