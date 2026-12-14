@@ -36,12 +36,13 @@ export interface CategoryRecord {
 export type Records = Record<string, CategoryRecord>
 
 /** De qué se sacan las canciones: un artista, o un idioma y un estilo */
-export type Source = { artistId: number } | { lang: string; genre: string }
+export type Source = { artistId: number } | { listId: string } | { lang: string; genre: string }
 
-/** "lyrics|artist:15036754", "audio|style:es:rock" */
+/** "lyrics|artist:15036754", "audio|list:m1abc", "audio|style:es:rock" */
 export function categoryKey(mode: GuessMode, source: Source): string {
-  const from = 'artistId' in source ? `artist:${source.artistId}` : `style:${source.lang}:${source.genre}`
-  return `${mode}|${from}`
+  if ('artistId' in source) return `${mode}|artist:${source.artistId}`
+  if ('listId' in source) return `${mode}|list:${source.listId}`
+  return `${mode}|style:${source.lang}:${source.genre}`
 }
 
 export const emptyRecord = (label: string): CategoryRecord => ({

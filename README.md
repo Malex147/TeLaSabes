@@ -4,13 +4,14 @@ Juego para comprobar cuánto te sabes la letra de una canción. Eliges una canci
 
 ## Cómo se juega
 
-- **Elige canción:** búscala por título o artista, pide una al azar (por idioma y estilo, o de un artista concreto), elige una de tus guardadas o pega la letra a mano.
+- **Elige canción:** búscala por título o artista, pide una al azar (por idioma y estilo, de un artista concreto o de una de tus listas), elige una de tus guardadas o pega la letra a mano.
 - **Escribe palabras:** se comprueban mientras escribes, sin pulsar Enter. Si lo escrito puede ser el principio de una palabra más larga ("de" mientras "dejar" sigue tapada), espera un momento por si sigues escribiendo; Enter confirma al instante.
 - **Pistas:** el botón _Pista_ destapa una palabra. Pulsar una palabra tapada enseña su inicial; pulsarla otra vez la destapa.
 - **Reloj:** cronómetro o cuenta atrás, a elegir en el propio reloj.
 - **Puntos:** +10 por palabra adivinada, +5 si la adivinas tras ver la inicial y −10 si la destapa una pista. Cuentan una vez por palabra, aunque se repita en la letra. Si completas la canción, terminar rápido multiplica esos puntos: ×2 al instante, ×1,5 en 5 minutos y nada a partir de 10 (si las pistas los dejan en 0 o menos, el tiempo no da nada). Se guarda tu mejor puntuación en cada canción, y la pantalla _Récords_ las reúne con las de Adivinar.
 - **Expresiones vocales** ("yeah", "oh", "lalala"…): en los ajustes (⚙) puedes hacer que acepten cualquier variante o que vengan ya destapadas.
-- **Adivina la canción:** por letra (sale una estrofa al azar y puedes pedir más; las que contienen el título salen al final, con él tapado) o por sonido (suena 1 s del fragmento y puedes pedir más tiempo: 1, 2, 4, 7, 11 y 16 s). Cada acierto da hasta 100 puntos (−15 por pista de más, −10 por fallo, mínimo 10) y suma a la racha, que se rompe al rendirse o saltar la canción (una respuesta equivocada solo resta puntos). Cada artista o estilo, por letra y por sonido, guarda su mejor racha y sus puntos.
+- **Mis listas:** pega las canciones de una playlist (de Spotify o de donde sea) y juega al azar solo con ellas, en los dos modos. Vale una canción por línea («Artista - Canción») o una tabla con columnas de título y artista: copiada de una hoja de cálculo o un CSV. Se puede pegar o cargar el archivo (.txt o .csv). Para sacar una playlist de Spotify, la ventana explica cómo hacerlo con el [exportador de Chosic](https://www.chosic.com/spotify-playlist-exporter/) (gratis y sin registrarse). Antes de guardarla se ve cuántas canciones ha entendido y qué líneas no. La letra se busca como siempre, y la portada y el audio en iTunes. No se lee la playlist de Spotify directamente: su API solo deja leer tus propias playlists, iniciando sesión, y limita las apps personales a 5 usuarios.
+- **Adivina la canción:** por letra (sale una estrofa al azar y puedes pedir más; las que contienen el título salen al final, con él tapado) o por sonido (suena 1 s del fragmento y puedes pedir más tiempo: 1, 2, 4, 7, 11 y 16 s). Cada acierto da hasta 100 puntos (−15 por pista de más, −10 por fallo, mínimo 10) y suma a la racha, que se rompe al rendirse o saltar la canción (una respuesta equivocada solo resta puntos). Cada artista, estilo o lista, por letra y por sonido, guarda su mejor racha y sus puntos.
 - **Letra con errores:** durante la partida puedes quitar líneas sobrantes (✂) o editar la letra entera (✎) sin perder lo acertado.
 
 ## Puesta en marcha
@@ -61,7 +62,8 @@ src/
     │                   comparar palabras, estado de la partida. Con tests.
     ├── services/       Búsqueda de canciones y letras en las APIs
     ├── library/        Canciones guardadas y recientes
-    ├── random/         Canción aleatoria: artistas por idioma y estilo
+    ├── random/         Canción aleatoria: por estilo, de un artista o de una lista
+    ├── playlists/      Mis listas: leer lo pegado (líneas o tablas) y guardarlas. Con tests.
     ├── guess/          "Adivina la canción": estrofas, pistas, respuestas, puntos y récords. Con tests.
     ├── records/        Resumen de récords para la pantalla de Récords. Con tests.
     ├── router/         Una dirección por pantalla (#/adivinar…), para que funcionen atrás y adelante
@@ -90,6 +92,7 @@ Todo se guarda en el navegador (`localStorage`), no hay servidor ni cuentas:
 | `telasabes:settings`      | Ajustes                                    |
 | `telasabes:guess-records` | Puntos y rachas de Adivinar, por categoría |
 | `telasabes:song-records`  | Mejor puntuación de cada canción           |
+| `telasabes:playlists`     | Tus listas de canciones                    |
 | `telasabes:theme`         | Tema claro u oscuro                        |
 
 ## Versión anterior

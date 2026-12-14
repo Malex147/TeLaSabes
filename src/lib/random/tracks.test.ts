@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUnwantedVersion, matchSongs, uniqueSongs } from './tracks'
+import { findTrack, isUnwantedVersion, matchSongs, uniqueSongs } from './tracks'
 
 const track = (title: string, album = 'Disco') => ({ title, artist: 'Extremoduro', album, cover: '', preview: '' })
 const titles = (list: { title: string }[]) => list.map((t) => t.title)
@@ -63,5 +63,31 @@ describe('matchSongs', () => {
   it('sin texto o sin coincidencias, nada', () => {
     expect(match('  ')).toEqual([])
     expect(match('extremo')).toEqual([])
+  })
+})
+
+describe('findTrack', () => {
+  const t = (title: string, artist: string) => ({ title, artist, album: 'Disco', cover: '', preview: '' })
+
+  it('encuentra la canción aunque cambien tildes, mayúsculas o añadidos', () => {
+    const tracks = [
+      t('Salir (En Directo)', 'Extremoduro'),
+      t('Otra', 'Extremoduro'),
+      t('SALIR - Remastered', 'Extremoduro'),
+    ]
+    expect(findTrack(tracks, { title: 'Salir', artist: 'extremoduro' })?.title).toBe('SALIR - Remastered')
+  })
+
+  it('el artista puede venir con colaboraciones', () => {
+    expect(findTrack([t('Columbia', 'Quevedo & Otro')], { title: 'Columbia', artist: 'Quevedo' })).toBeDefined()
+  })
+
+  it('si solo hay un directo, vale el directo', () => {
+    expect(findTrack([t('Salir (En Directo)', 'Extremoduro')], { title: 'Salir', artist: 'Extremoduro' })).toBeDefined()
+  })
+
+  it('no confunde canciones de otro artista o con otro título', () => {
+    const tracks = [t('Salir', 'Otro Grupo'), t('Salir de Aquí', 'Extremoduro')]
+    expect(findTrack(tracks, { title: 'Salir', artist: 'Extremoduro' })).toBeUndefined()
   })
 })

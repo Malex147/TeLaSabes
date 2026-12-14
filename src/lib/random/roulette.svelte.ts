@@ -3,18 +3,22 @@
  * Canciones y el botón 🎲 de la partida usan el mismo estado. Los filtros
  * (modo, idioma, estilo y artista) están en los ajustes, así se recuerdan.
  *
- * Dos modos, los dos con canciones de iTunes (que traen fragmento de audio):
+ * Tres modos:
  * - Por estilo: se eligen artistas al azar de la lista de semillas.
  * - De un artista: una canción al azar de todas las suyas.
- * La letra se busca después, solo para las candidatas elegidas.
+ * - De una lista: una de las canciones que ha pegado el jugador (playlists/).
+ * La letra se busca después, solo para las candidatas elegidas; las de una
+ * lista se buscan además en iTunes para tener portada y fragmento de audio.
  */
 import { normalizeWord, type Song } from '../core'
 import { saved } from '../library/library.svelte'
+import type { Playlist } from '../playlists/playlist'
+import { playlists } from '../playlists/playlists.svelte'
 import { cleanTitle, resolveLyrics } from '../services/catalog'
 import { artistTracks, searchItunes, type ItunesTrack } from '../services/itunes'
 import { settings } from '../settings/settings.svelte'
 import { pickSeeds } from './seeds'
-import { uniqueSongs } from './tracks'
+import { findTrack, uniqueSongs } from './tracks'
 
 /** Cuántos artistas de la lista probar en el modo por estilo */
 const SEED_ATTEMPTS = 6
@@ -22,6 +26,8 @@ const SEED_ATTEMPTS = 6
 const TRACKS_PER_SEED = 2
 /** Cuántas canciones del artista probar hasta encontrar una con letra */
 const ARTIST_ATTEMPTS = 6
+/** Cuántas canciones de la lista probar hasta encontrar una con letra (y audio, si hace falta) */
+const LIST_ATTEMPTS = 8
 /** Letras más cortas suelen ser fragmentos o instrumentales */
 const MIN_LYRICS = 85
 
@@ -90,6 +96,31 @@ function createRoulette() {
     return null
   }
 
+  /**
+   * `notCurrent` y no `wanted`: las canciones de la lista aún no tienen audio
+   * (se busca aquí, en iTunes), así que eso se comprueba después.
+   */
+  async function fromList(
+    list: Playlist,
+    notCurrent: (title: string) => boolean,
+    needPreview: boolean,
+  ): Promise<Song | null> {
+    const candidates = shuffled(list.songs.filter((s) => notCurrent(s.title))).slice(0, LIST_ATTEMPTS)
+    for (const s of candidates) {
+      tried++
+      status = secret ? `Buscando una canción con letra (intento ${tried})…` : `Buscando «${s.title}»…`
+      // Portada y fragmento de audio, de iTunes (si no está, se juega sin ellos)
+      const track = findTrack(await searchItunes(`${s.artist} ${cleanTitle(s.title)}`.toLowerCase()), s)
+      if (needPreview && !track?.preview) continue
+      const lyrics = await resolveLyrics({ ...s, album: '', cover: '', preview: '', lyrics: null })
+      if (lyrics && lyrics.trim().length > MIN_LYRICS) {
+        // Título y artista, los de la lista: así coinciden con las sugerencias al responder
+        return { title: s.title, artist: s.artist, cover: track?.cover ?? '', preview: track?.preview ?? '', lyrics }
+      }
+    }
+    return null
+  }
+
   async function fromArtist(artist: { id: number; name: string }, wanted: Wanted): Promise<Song | null> {
     status = `Buscando canciones de ${artist.name}…`
     const tracks = (await artistSongs(artist.id)).filter(wanted)
@@ -110,26 +141,35 @@ function createRoulette() {
     tried = 0
     const current = titleKey(currentTitle)
     const artist = settings.randomMode === 'artist' ? settings.randomArtist : null
-    const wanted: Wanted = (t) => titleKey(t.title) !== current && (!needPreview || !!t.preview)
+    const list = settings.randomMode === 'list' ? playlists.get(settings.randomList) : undefined
+    const notCurrent = (title: string) => titleKey(title) !== current
+    const wanted: Wanted = (t) => notCurrent(t.title) && (!needPreview || !!t.preview)
 
     try {
-      const song = artist ? await fromArtist(artist, wanted) : await fromStyle(wanted)
+      const song = list
+        ? await fromList(list, notCurrent, needPreview)
+        : artist
+          ? await fromArtist(artist, wanted)
+          : await fromStyle(wanted)
       if (song) {
         status = ''
         return song
       }
 
-      // Plan B: una de las guardadas (del artista, si se ha elegido uno)
+      // Plan B: una de las guardadas (del artista o de la lista, si se ha elegido)
       const sameArtist = (s: Song) => !artist || normalizeWord(s.artist) === normalizeWord(artist.name)
-      const fromSaved = saved.items.filter((s) => wanted(s) && sameArtist(s))
+      const inList = (s: Song) => !list || list.songs.some((l) => findTrack([s], l))
+      const fromSaved = saved.items.filter((s) => wanted(s) && sameArtist(s) && inList(s))
       if (fromSaved.length > 0) {
         status = 'No he podido buscar en internet; te pongo una de tus guardadas.'
         return $state.snapshot(pickOne(fromSaved))
       }
 
-      status = artist
-        ? `No he encontrado letras de ${artist.name}. Revisa la conexión o prueba con otro artista.`
-        : 'No he encontrado ninguna canción. Revisa la conexión o prueba otros filtros.'
+      status = list
+        ? `No he encontrado ${needPreview ? 'letra o audio' : 'la letra'} de las canciones que he probado de «${list.name}». Revisa la conexión o vuelve a intentarlo.`
+        : artist
+          ? `No he encontrado letras de ${artist.name}. Revisa la conexión o prueba con otro artista.`
+          : 'No he encontrado ninguna canción. Revisa la conexión o prueba otros filtros.'
       return null
     } finally {
       spinning = false
@@ -137,9 +177,11 @@ function createRoulette() {
   }
 
   return {
-    /** false en el modo artista mientras no se haya elegido uno */
+    /** false en los modos artista y lista mientras no se haya elegido uno */
     get ready() {
-      return settings.randomMode === 'style' || settings.randomArtist !== null
+      if (settings.randomMode === 'artist') return settings.randomArtist !== null
+      if (settings.randomMode === 'list') return (playlists.get(settings.randomList)?.songs.length ?? 0) > 0
+      return true
     },
     get spinning() {
       return spinning

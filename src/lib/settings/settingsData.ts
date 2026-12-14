@@ -13,12 +13,14 @@ export interface Settings {
   countdownDuration: number
   /** "Adivina la canción": por la letra o por el sonido */
   guessMode: GuessMode
-  /** Canción aleatoria: por idioma y estilo, o de un artista concreto */
-  randomMode: 'style' | 'artist'
+  /** Canción aleatoria: por idioma y estilo, de un artista concreto o de una lista tuya */
+  randomMode: 'style' | 'artist' | 'list'
   randomLang: Language | 'any'
   randomGenre: Genre | 'any'
   /** Artista elegido para el modo 'artist' (id de iTunes y nombre) */
   randomArtist: { id: number; name: string } | null
+  /** Id de la lista elegida para el modo 'list' (ver playlists/) */
+  randomList: string | null
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   randomLang: 'any',
   randomGenre: 'any',
   randomArtist: null,
+  randomList: null,
 }
 
 const oneOf = <T>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -63,7 +66,8 @@ export function parseSettings(raw: string | null): Settings {
     countdownDuration:
       Number.isInteger(duration) && duration >= 10 && duration <= 99 * 60 + 59 ? duration : d.countdownDuration,
     guessMode: oneOf(data.guessMode, ['lyrics', 'audio'] as const, d.guessMode),
-    randomMode: oneOf(data.randomMode, ['style', 'artist'] as const, d.randomMode),
+    randomMode: oneOf(data.randomMode, ['style', 'artist', 'list'] as const, d.randomMode),
+    randomList: typeof data.randomList === 'string' ? data.randomList : null,
     randomArtist: parseArtist(data.randomArtist),
     randomLang: oneOf(
       data.randomLang,

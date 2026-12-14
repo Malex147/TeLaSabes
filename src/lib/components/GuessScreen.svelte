@@ -25,6 +25,7 @@
   } from '../guess/round'
   import { guessRecords } from '../guess/records.svelte'
   import { categoryKey, emptyRecord, roundPoints } from '../guess/score'
+  import { playlists } from '../playlists/playlists.svelte'
   import { GENRES, LANGUAGES } from '../random/seeds'
   import { roulette } from '../random/roulette.svelte'
   import type { ItunesTrack } from '../services/itunes'
@@ -40,7 +41,7 @@
   let { onplay }: Props = $props()
 
   let round = $state<Round | null>(null)
-  /** En el modo artista, sus canciones: el campo de respuesta sugiere solo de ellas */
+  /** En los modos artista y lista, sus canciones: el campo de respuesta sugiere solo de ellas */
   let catalog = $state<ItunesTrack[] | null>(null)
   let answerInput = $state<SongAnswer>()
   let clip = $state<AudioClip>()
@@ -95,6 +96,7 @@
     const audio = settings.guessMode === 'audio'
     // Se mira antes de girar: si cambian los filtros a mitad de ronda, no afecta a esta
     const artist = settings.randomMode === 'artist' ? settings.randomArtist : null
+    const list = settings.randomMode === 'list' ? playlists.get(settings.randomList) : undefined
     for (let i = 0; i < TRIES; i++) {
       const song = await roulette.spin(round?.song.title, { needPreview: audio, hidden: true })
       if (!song) return
@@ -103,7 +105,8 @@
         roundCategory = category
         result = null
         // Ya está descargada (la ha usado la ruleta); si falla, se busca en todo iTunes
-        catalog = artist ? await roulette.artistSongs(artist.id).catch(() => null) : null
+        if (list) catalog = list.songs.map((s) => ({ ...s, album: '', cover: '', preview: '' }))
+        else catalog = artist ? await roulette.artistSongs(artist.id).catch(() => null) : null
         round = next
         await tick() // esperar a que existan el reproductor y el campo
         answerInput?.focus()
@@ -142,12 +145,16 @@
     if (settings.randomMode === 'artist') {
       return settings.randomArtist ? `De ${settings.randomArtist.name}` : 'Elige un artista'
     }
+    if (settings.randomMode === 'list') {
+      const list = playlists.get(settings.randomList)
+      return list ? `Lista «${list.name}»` : 'Elige una lista'
+    }
     const lang = LANGUAGES.find((l) => l.value === settings.randomLang)!.label
     const genre = GENRES.find((g) => g.value === settings.randomGenre)!.label
     return settings.randomLang === 'any' && settings.randomGenre === 'any' ? 'Cualquier canción' : `${genre} · ${lang}`
   })
 
-  /** Categoría de los filtros actuales (null en modo artista sin artista elegido) */
+  /** Categoría de los filtros actuales (null en los modos artista y lista sin elegir) */
   const currentCategory = $derived.by(() => {
     const mode = settings.guessMode === 'audio' ? 'por sonido' : 'por letra'
     if (settings.randomMode === 'artist') {
@@ -155,6 +162,10 @@
       return artist
         ? { key: categoryKey(settings.guessMode, { artistId: artist.id }), label: `${artist.name} · ${mode}` }
         : null
+    }
+    if (settings.randomMode === 'list') {
+      const list = playlists.get(settings.randomList)
+      return list ? { key: categoryKey(settings.guessMode, { listId: list.id }), label: `${source} · ${mode}` } : null
     }
     const key = categoryKey(settings.guessMode, { lang: settings.randomLang, genre: settings.randomGenre })
     return { key, label: `${source} · ${mode}` }

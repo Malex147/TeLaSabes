@@ -18,6 +18,7 @@ describe('parseSettings', () => {
       randomLang: 'es',
       randomGenre: 'rock',
       randomArtist: { id: 15036754, name: 'Extremoduro' },
+      randomList: 'lista1',
     }
     expect(parseSettings(JSON.stringify(s))).toEqual(s)
   })

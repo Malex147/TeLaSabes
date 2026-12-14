@@ -42,6 +42,7 @@ describe('categoryKey', () => {
   it('distingue modo y origen de las canciones', () => {
     expect(categoryKey('lyrics', { artistId: 15 })).toBe('lyrics|artist:15')
     expect(categoryKey('audio', { lang: 'es', genre: 'rock' })).toBe('audio|style:es:rock')
+    expect(categoryKey('audio', { listId: 'm1abc' })).toBe('audio|list:m1abc')
   })
 })
 

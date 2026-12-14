@@ -1,12 +1,14 @@
-<!-- Filtros de la canción aleatoria: por estilo (idioma y estilo) o de un artista. Se guardan en los ajustes. -->
+<!-- Filtros de la canción aleatoria: por estilo (idioma y estilo), de un artista o de una lista tuya. Se guardan en los ajustes. -->
 <script lang="ts">
   import { GENRES, LANGUAGES } from '../random/seeds'
   import { settings } from '../settings/settings.svelte'
   import ArtistPicker from './ArtistPicker.svelte'
+  import ListPicker from './ListPicker.svelte'
 
   const modes = [
     { value: 'style', label: 'Por estilo' },
     { value: 'artist', label: 'De un artista' },
+    { value: 'list', label: 'De una lista' },
   ] as const
 </script>
 
@@ -16,7 +18,7 @@
       <button
         type="button"
         class={[
-          'flex-1 px-3 py-2 text-xs font-extrabold tracking-wider uppercase transition',
+          'flex-1 px-1.5 py-2 text-xs font-extrabold tracking-wide uppercase transition sm:px-3 sm:tracking-wider',
           settings.randomMode === mode.value ? 'bg-ink text-cream' : 'bg-cream hover:bg-aged',
         ]}
         aria-pressed={settings.randomMode === mode.value}
@@ -29,6 +31,8 @@
 
   {#if settings.randomMode === 'artist'}
     <ArtistPicker bind:artist={settings.randomArtist} />
+  {:else if settings.randomMode === 'list'}
+    <ListPicker />
   {:else}
     <div class="grid gap-3 sm:grid-cols-2">
       <label class="space-y-1">

@@ -60,3 +60,25 @@ export function matchSongs<T extends { title: string }>(songs: T[], query: strin
     .slice(0, limit)
     .map((s) => s.song)
 }
+
+/**
+ * Entre los resultados de iTunes, la canción que buscamos (mismo título y
+ * artista, aunque cambien tildes, mayúsculas o un "(Remastered)"). Sirve para
+ * conseguir portada y fragmento de audio de una canción de una lista pegada.
+ */
+export function findTrack<T extends { title: string; artist: string }>(
+  tracks: T[],
+  song: { title: string; artist: string },
+): T | undefined {
+  const title = normalizeWord(cleanTitle(song.title))
+  const artist = normalizeWord(song.artist)
+  const sameArtist = (a: string) => {
+    const x = normalizeWord(a)
+    return x.length > 0 && artist.length > 0 && (x.includes(artist) || artist.includes(x))
+  }
+  const matches = tracks.filter((t) => normalizeWord(cleanTitle(t.title)) === title && sameArtist(t.artist))
+  // Mejor la original, si no una versión que no sea directo ni remix, y si no, la que haya
+  return (
+    matches.find((t) => extras(t.title).length === 0) ?? matches.find((t) => !isUnwantedVersion(t.title)) ?? matches[0]
+  )
+}
